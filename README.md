@@ -62,7 +62,7 @@ A decision tree guides you from "what are you trying to say?" to the right tense
 <td>
 
 ### 📖 Murphy companion
-A dedicated **Murphy** tab mirroring the famous *English Grammar in Use* structure — every unit with its own description, progress, and notes.
+An unofficial study companion for learners working through the *Grammar in Use* books — an original explanation, progress, and notes for every unit.
 
 </td>
 <td>
@@ -185,7 +185,7 @@ The full list: error hunter, right-or-wrong sprint, gap fill, sentence builder, 
 - **Flags a rule as shaky itself** when it sees you don't really command it, with a one-line reason shown in the app.
 - **Drills count as real practice** — Claude asks the app's own exercises in chat: correct answers move the rule forward on your tree, wrong ones come back for review, and a finished round counts as a session towards your daily goal and streak.
 
-**📊 Progress** — XP per day, a 16-week activity heatmap, mastery by level (Grammar and Murphy books), your weakest rules, and practice settings (daily goal, sound, placement, reset).
+**📊 Progress** — XP per day, a 16-week activity heatmap, mastery by level (Grammar and Murphy companion), your weakest rules, and practice settings (daily goal, sound, placement, reset).
 
 ![Progress: XP per day, activity heatmap and mastery by level](screenshots/practice-progress.png)
 
@@ -258,9 +258,9 @@ And when two tenses feel confusingly similar, compare them side-by-side:
 
 ### 📖 Murphy companion
 
-![Murphy books tab](screenshots/murphy-tab.png)
+![Murphy companion tab](screenshots/murphy-tab.png)
 
-A dedicated **Murphy books** tab mirroring the canonical *English Grammar in Use* series — **Elementary**, **Intermediate**, and **Advanced Grammar in Use** — with **360+ units** in total. Each unit carries its own description, independent progress, and supports the same notes, pinning, deep linking, and AI quiz prompts as the main grammar tree.
+A dedicated **Murphy companion** tab for learners who study with the *Grammar in Use* books (Elementary, Intermediate, and Advanced) — **360+ units** in total, numbered so you can find the topic in your own copy. The explanations, examples, and common-mistake lists are written independently for this app; the books' text and exercises are not included. Each unit carries its own description, independent progress, and supports the same notes, pinning, deep linking, and AI quiz prompts as the main grammar tree.
 
 ### 🔗 Deep links — share any rule, tense, or text passage
 
@@ -471,9 +471,21 @@ Grammar rules are typed and easy to extend:
 
 ---
 
+## ⚖️ Disclaimer
+
+English Grammar Tree is an independent, unofficial study aid. *Essential Grammar in Use* and *English Grammar in Use* by Raymond Murphy and *Advanced Grammar in Use* by Martin Hewings are published by Cambridge University Press. This project is not affiliated with, sponsored by, or endorsed by the authors or the publisher, and the book titles are used only to say which books the companion tab goes with.
+
+The explanations, examples, and common-mistake lists are written independently for this app and are not meant to reproduce any text, exercises, or artwork from those books. Unit numbers are a reference for learners who own the books, and links to external lessons lead to third-party sites that this project does not control.
+
+If you are a rights holder and something here concerns you, please [open an issue](https://github.com/Nikola-Ver/English-grammar-tree/issues) and it will be addressed.
+
+## 🔒 Privacy
+
+The app works without an account, and then everything stays in your browser. Signing in with Google is optional and turns on sync and the leaderboard. What is stored, who can see it, and how to delete it is described in the [privacy notice](https://english-tree-garmmar.web.app/privacy.html).
+
 ## 📜 License
 
-MIT — learn, fork, share.
+[MIT](LICENSE) — learn, fork, share. The license covers this project's own code and content only.
 
 <div align="center">
 

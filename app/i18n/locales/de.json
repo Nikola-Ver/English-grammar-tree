@@ -1,5 +1,6 @@
 {
   "common": {
+    "privacy": "Datenschutz",
     "loading": "Laden…"
   },
   "header": {
@@ -15,7 +16,7 @@
   },
   "tabs": {
     "grammar": "📚 Grammatik",
-    "murphy": "📖 Murphy-Bücher",
+    "murphy": "📖 Murphy-Begleiter",
     "tenses": "🕐 Zeitenbaum",
     "practice": "🌳 Heute"
   },
@@ -73,7 +74,8 @@
     "searchPlaceholder": "Units oder Themen durchsuchen…",
     "clearSearch": "Suche leeren",
     "noResults": "Keine Treffer",
-    "alertNoUnits": "Markieren Sie zuerst mindestens eine Unit als gelernt!"
+    "alertNoUnits": "Markieren Sie zuerst mindestens eine Unit als gelernt!",
+    "disclaimer": "Inoffizieller Lernbegleiter. Die Erklärungen wurden eigenständig für diese App geschrieben und geben weder Text noch Übungen der Bücher wieder. „Essential Grammar in Use“ und „English Grammar in Use“ von Raymond Murphy sowie „Advanced Grammar in Use“ von Martin Hewings erscheinen bei Cambridge University Press. Diese App steht in keiner Verbindung zu den Autoren oder dem Verlag und wird von ihnen nicht unterstützt. Die Unit-Nummern dienen nur dazu, das Thema im eigenen Buch zu finden."
   },
   "tensesTab": {
     "introLead": "Interaktive Zeitenwahl.",

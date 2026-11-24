@@ -191,3 +191,18 @@
 .auth-skip-btn:hover {
   color: var(--muted2);
 }
+
+.auth-privacy-link {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: "Outfit", sans-serif;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-privacy-link:hover {
+  color: var(--muted2);
+}

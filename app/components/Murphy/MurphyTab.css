@@ -244,3 +244,13 @@
     justify-content: center;
   }
 }
+
+.murphy-disclaimer {
+  margin: 2rem auto 0;
+  max-width: 46rem;
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}

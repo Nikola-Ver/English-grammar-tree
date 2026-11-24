@@ -278,3 +278,18 @@
 .account-back-btn:hover {
   color: var(--muted2);
 }
+
+.account-privacy-link {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: "Outfit", sans-serif;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.account-privacy-link:hover {
+  color: var(--muted2);
+}

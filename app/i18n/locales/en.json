@@ -1,5 +1,6 @@
 {
   "common": {
+    "privacy": "Privacy notice",
     "loading": "Loading…"
   },
   "header": {
@@ -15,7 +16,7 @@
   },
   "tabs": {
     "grammar": "📚 Grammar",
-    "murphy": "📖 Murphy books",
+    "murphy": "📖 Murphy companion",
     "tenses": "🕐 Tense tree",
     "practice": "🌳 Today"
   },
@@ -73,7 +74,8 @@
     "searchPlaceholder": "Search units or topics…",
     "clearSearch": "Clear search",
     "noResults": "No results for your search",
-    "alertNoUnits": "Mark at least one unit as learned first!"
+    "alertNoUnits": "Mark at least one unit as learned first!",
+    "disclaimer": "Unofficial study companion. The explanations are written independently for this app and do not reproduce the text or exercises of the books. “Essential Grammar in Use” and “English Grammar in Use” by Raymond Murphy and “Advanced Grammar in Use” by Martin Hewings are published by Cambridge University Press. This app is not affiliated with or endorsed by the authors or the publisher. Unit numbers are given only so you can find the topic in your own copy."
   },
   "tensesTab": {
     "introLead": "Interactive tense chooser.",

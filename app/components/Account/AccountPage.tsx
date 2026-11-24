@@ -167,6 +167,15 @@ export function AccountPage({ onBack }: Props) {
         <button type="button" className="account-back-btn" onClick={onBack}>
           {t('account.back')}
         </button>
+
+        <a
+          className="account-privacy-link"
+          href="/privacy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('common.privacy')}
+        </a>
       </div>
     </div>
   );

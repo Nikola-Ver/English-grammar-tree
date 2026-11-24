@@ -1,5 +1,6 @@
 {
   "common": {
+    "privacy": "隐私说明",
     "loading": "加载中…"
   },
   "header": {
@@ -15,7 +16,7 @@
   },
   "tabs": {
     "grammar": "📚 语法",
-    "murphy": "📖 墨菲教材",
+    "murphy": "📖 墨菲配套学习",
     "tenses": "🕐 时态树",
     "practice": "🌳 今日"
   },
@@ -73,7 +74,8 @@
     "searchPlaceholder": "按单元或主题搜索…",
     "clearSearch": "清除搜索",
     "noResults": "没有匹配结果",
-    "alertNoUnits": "请先将至少一个单元标为已学！"
+    "alertNoUnits": "请先将至少一个单元标为已学！",
+    "disclaimer": "非官方学习辅助。这里的讲解为本应用独立编写，不包含原书的文字或练习。Raymond Murphy 的《Essential Grammar in Use》《English Grammar in Use》和 Martin Hewings 的《Advanced Grammar in Use》由剑桥大学出版社（Cambridge University Press）出版。本应用与作者及出版社无任何关联，也未获其认可。单元编号仅用于帮助你在自己的书中找到对应主题。"
   },
   "tensesTab": {
     "introLead": "互动式时态选择。",

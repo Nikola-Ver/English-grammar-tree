@@ -153,7 +153,7 @@ function fromDoc(uid: string, d: Record<string, unknown>): PublicProfile {
     badges: Number(d.badges ?? 0),
     topBadges: Array.isArray(d.topBadges) ? (d.topBadges as string[]).slice(0, 6) : [],
     mastered: Number(d.mastered ?? 0),
-    visibility: d.visibility === 'friends' ? 'friends' : 'everyone',
+    visibility: d.visibility === 'everyone' ? 'everyone' : 'friends',
     code: String(d.code ?? ''),
   };
 }
@@ -224,7 +224,7 @@ export async function startSocial(user: User): Promise<void> {
         uid: user.uid,
         name: defaultName(user),
         photo: user.photoURL,
-        visibility: 'everyone',
+        visibility: 'friends',
         code,
         ...(pendingStats ?? EMPTY_STATS),
       };

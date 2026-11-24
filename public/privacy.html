@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy notice — English Grammar Tree</title>
+    <style>
+      :root {
+        --bg: #0e0f14;
+        --text: #e6e7ee;
+        --muted: #9a9fb2;
+        --border: #262836;
+        --accent: #8b8cf6;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #fafafc;
+          --text: #1b1c24;
+          --muted: #5b6072;
+          --border: #dfe1ea;
+          --accent: #4b4cd6;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+        line-height: 1.25;
+        margin: 0 0 0.25rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 2rem 0 0.5rem;
+      }
+      p,
+      ul {
+        margin: 0 0 0.9rem;
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      li {
+        margin-bottom: 0.35rem;
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        font-size: 0.9em;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      nav {
+        margin: 1rem 0 2rem;
+        font-size: 0.95rem;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 3rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy notice</h1>
+      <p class="muted">English Grammar Tree · Last updated: 24 November 2026</p>
+      <nav><a href="/">← Back to the app</a> · <a href="#ru">Русская версия</a></nav>
+
+      <h2>Who runs this app</h2>
+      <p>
+        English Grammar Tree is a free, non-commercial project run by one person, Nikolay Vereshchagin. For any
+        question or request about your data, open an issue at
+        <a href="https://github.com/Nikola-Ver/English-grammar-tree/issues" rel="noopener noreferrer"
+          >github.com/Nikola-Ver/English-grammar-tree/issues</a
+        >. Issues are public, so do not post personal details there: say what you need and ask for a private
+        channel if the request involves personal data.
+      </p>
+
+      <h2>If you use the app without an account</h2>
+      <p>
+        Your progress, notes, practice results and settings are saved only in your browser, on your device. They
+        are not sent to the app's database. Clearing the site data in your browser removes them.
+      </p>
+
+      <h2>If you sign in with Google</h2>
+      <p>Signing in is optional. It turns on sync between devices, the leaderboard and the Claude connector. The app then stores, in your account:</p>
+      <ul>
+        <li><strong>Account details from Google:</strong> your name, email address and profile photo address.</li>
+        <li><strong>Learning progress:</strong> which rules and units you marked as learned, and when.</li>
+        <li><strong>Notes:</strong> the text you highlighted and the notes you wrote.</li>
+        <li>
+          <strong>Practice data:</strong> exercise results, XP, streak, badges, daily activity, your daily goal and
+          placement level.
+        </li>
+        <li><strong>Settings:</strong> theme and interface language.</li>
+      </ul>
+      <p>Only you can read this data. Other users cannot see your email, notes, detailed progress or practice history.</p>
+
+      <h2>What other users can see</h2>
+      <p>
+        When you first sign in, the app creates a profile card for the leaderboard. It shows a display name (by
+        default the first word of your Google name), your Google profile photo, level, XP, streak, badges and the
+        number of mastered rules. <strong>By default only your friends can see this card.</strong> If you switch
+        it to "Everyone" in the leaderboard panel, every signed-in user can see it, and it can appear in the
+        global leaderboards and in name search. You can change the name and the visibility there at any time.
+        Friends are added with a friend code; a person you have sent a friend request to, or who has sent one to
+        you, can also see your card. Accounts created before 24 November 2026 started as visible to everyone
+        and stay that way until you change the setting.
+      </p>
+
+      <h2>The optional Claude connector</h2>
+      <p>
+        If you connect the app to Claude, a small program on your own computer keeps a sign-in token and a copy of
+        your practice data in the folder <code>~/.english-grammar-tree</code>. It uploads to your account the
+        English mistakes Claude noticed in your messages (the text you wrote, the corrected version, a short note
+        and the rule), drill results and "shaky rule" flags. You can stop the text itself from being uploaded by
+        setting <code>EGT_NO_TEXT=1</code>, delete single entries or the whole log in the app, and remove the local
+        files by disconnecting. Your conversations with Claude are handled by Anthropic under its own terms and
+        privacy policy, not by this app.
+      </p>
+
+      <h2>Services the app relies on</h2>
+      <ul>
+        <li>
+          <strong>Google Firebase</strong> (Authentication, Cloud Firestore, Hosting) signs you in, stores the data
+          listed above and serves the site. As with any website, the hosting service receives your IP address and
+          browser details when you load a page.
+        </li>
+        <li>
+          <strong>Google Fonts</strong> delivers the fonts, which also sends your IP address and browser details to
+          Google.
+        </li>
+        <li>Your profile photo, if you have one, is loaded from Google's servers.</li>
+      </ul>
+      <p>
+        Google may process data outside your country, including in the United States. The app has no advertising,
+        no analytics and no tracking cookies. It uses browser storage only to keep you signed in and to save your
+        progress and settings. Your data is never sold.
+      </p>
+      <p>
+        The "Quiz" buttons only copy a prompt to your clipboard; the app does not send it anywhere. Links in
+        unit titles open third-party websites that have their own privacy practices.
+      </p>
+
+      <h2>Why the data is used</h2>
+      <p>
+        The data is used only to provide the features you asked for: saving and syncing your progress, showing the
+        leaderboard and running practice. Under the GDPR the legal basis is providing the service you signed up
+        for and, for the profile card, the legitimate interest in running a leaderboard among friends; showing
+        the card to everyone is your own choice, which you can reverse at any time.
+      </p>
+
+      <h2>How long it is kept and how to delete it</h2>
+      <p>
+        Account data is kept until you delete it. The <strong>Delete account</strong> button on the Account page
+        removes your account, progress, notes, practice data, profile card, friend code and friendships from the
+        database, and clears the app's data in that browser. Signing out alone does not delete anything. Files
+        created by the Claude connector on your computer stay until you disconnect it.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>
+        You can ask for a copy of your data, have it corrected or deleted, object to its use or restrict it. Most
+        of this you can do yourself in the app; for anything else, use the contact above. If you are in the EU or
+        the UK, you can also complain to your data protection authority.
+      </p>
+
+      <h2>Changes</h2>
+      <p>If this notice changes, the new version is published on this page with a new date.</p>
+
+      <hr />
+
+      <section id="ru" lang="ru">
+        <h1>Уведомление о конфиденциальности</h1>
+        <p class="muted">English Grammar Tree · Обновлено: 24 ноября 2026 г.</p>
+
+        <h2>Кто ведёт приложение</h2>
+        <p>
+          English Grammar Tree — бесплатный некоммерческий проект одного человека, Николая Верещагина. По любым
+          вопросам о ваших данных создайте обращение на
+          <a href="https://github.com/Nikola-Ver/English-grammar-tree/issues" rel="noopener noreferrer"
+            >github.com/Nikola-Ver/English-grammar-tree/issues</a
+          >. Обращения видны всем, поэтому не указывайте там личные данные: напишите, что вам нужно, и попросите
+          личный канал связи, если запрос касается персональных данных.
+        </p>
+
+        <h2>Если вы пользуетесь приложением без аккаунта</h2>
+        <p>
+          Прогресс, заметки, результаты тренировок и настройки хранятся только в вашем браузере, на вашем
+          устройстве. В базу данных приложения они не отправляются. Очистка данных сайта в браузере удаляет их.
+        </p>
+
+        <h2>Если вы входите через Google</h2>
+        <p>Вход необязателен. Он включает синхронизацию между устройствами, таблицу лидеров и коннектор Claude. В вашем аккаунте приложение хранит:</p>
+        <ul>
+          <li><strong>Данные аккаунта Google:</strong> имя, адрес электронной почты и адрес фото профиля.</li>
+          <li><strong>Прогресс:</strong> какие правила и юниты вы отметили изученными и когда.</li>
+          <li><strong>Заметки:</strong> выделенный вами текст и написанные вами заметки.</li>
+          <li>
+            <strong>Данные тренировок:</strong> результаты упражнений, XP, серию дней, значки, активность по дням,
+            дневную цель и уровень по входному тесту.
+          </li>
+          <li><strong>Настройки:</strong> тему и язык интерфейса.</li>
+        </ul>
+        <p>Эти данные можете читать только вы. Другие пользователи не видят вашу почту, заметки, подробный прогресс и историю тренировок.</p>
+
+        <h2>Что видят другие пользователи</h2>
+        <p>
+          При первом входе приложение создаёт карточку профиля для таблицы лидеров. В ней показаны имя (по
+          умолчанию первое слово имени из Google), фото профиля Google, уровень, XP, серия дней, значки и число
+          освоенных правил. <strong>По умолчанию карточку видят только ваши друзья.</strong> Если в панели
+          таблицы лидеров выбрать «Все», её увидят все вошедшие пользователи, и она сможет появляться в общих
+          таблицах лидеров и в поиске по имени. Имя и видимость можно изменить там же в любой момент. Друзья
+          добавляются по коду; человек, которому вы отправили заявку в друзья или который отправил её вам, тоже
+          видит вашу карточку. Аккаунты, созданные до 24 ноября 2026 г., изначально были видны всем и остаются
+          такими, пока вы не измените настройку.
+        </p>
+
+        <h2>Необязательный коннектор Claude</h2>
+        <p>
+          Если вы подключаете приложение к Claude, небольшая программа на вашем компьютере хранит токен входа и
+          копию данных тренировок в папке <code>~/.english-grammar-tree</code>. Она загружает в ваш аккаунт ошибки
+          в английском, которые Claude заметил в ваших сообщениях (написанный вами текст, исправленный вариант,
+          короткое пояснение и правило), результаты упражнений и отметки «шаткое правило». Загрузку самого текста
+          можно отключить переменной <code>EGT_NO_TEXT=1</code>, отдельные записи или весь журнал можно удалить в
+          приложении, а локальные файлы удаляются при отключении коннектора. Ваши разговоры с Claude обрабатывает
+          Anthropic по своим условиям и политике конфиденциальности, а не это приложение.
+        </p>
+
+        <h2>Сервисы, на которых работает приложение</h2>
+        <ul>
+          <li>
+            <strong>Google Firebase</strong> (Authentication, Cloud Firestore, Hosting) выполняет вход, хранит
+            перечисленные выше данные и отдаёт сайт. Как и у любого сайта, хостинг получает ваш IP-адрес и
+            сведения о браузере при загрузке страницы.
+          </li>
+          <li>
+            <strong>Google Fonts</strong> отдаёт шрифты; при этом Google тоже получает ваш IP-адрес и сведения о
+            браузере.
+          </li>
+          <li>Фото профиля, если оно есть, загружается с серверов Google.</li>
+        </ul>
+        <p>
+          Google может обрабатывать данные за пределами вашей страны, в том числе в США. В приложении нет рекламы,
+          аналитики и отслеживающих cookie. Хранилище браузера используется только для того, чтобы вы оставались
+          в аккаунте и чтобы сохранять прогресс и настройки. Ваши данные никому не продаются.
+        </p>
+        <p>
+          Кнопки «Тест» только копируют текст запроса в буфер обмена; приложение никуда его не отправляет. Ссылки в
+          названиях юнитов ведут на сторонние сайты со своими правилами конфиденциальности.
+        </p>
+
+        <h2>Зачем используются данные</h2>
+        <p>
+          Данные используются только для работы функций, которые вы включили: сохранения и синхронизации
+          прогресса, таблицы лидеров и тренировок. По GDPR правовое основание — предоставление сервиса, которым
+          вы пользуетесь, а для карточки профиля — законный интерес в ведении таблицы лидеров среди друзей; показывать
+          карточку всем — ваш собственный выбор, который можно отменить в любой момент.
+        </p>
+
+        <h2>Сколько хранятся данные и как их удалить</h2>
+        <p>
+          Данные аккаунта хранятся, пока вы их не удалите. Кнопка <strong>«Удалить аккаунт»</strong> на странице
+          аккаунта удаляет из базы данных аккаунт, прогресс, заметки, данные тренировок, карточку профиля, код
+          друга и связи с друзьями, а также очищает данные приложения в этом браузере. Выход из аккаунта сам по
+          себе ничего не удаляет. Файлы коннектора Claude на вашем компьютере остаются, пока вы его не отключите.
+        </p>
+
+        <h2>Ваши права</h2>
+        <p>
+          Вы можете запросить копию своих данных, исправить или удалить их, возразить против их использования или
+          ограничить его. Большую часть можно сделать прямо в приложении; в остальных случаях используйте контакт
+          выше. Если вы находитесь в ЕС или Великобритании, вы также можете подать жалобу в орган по защите
+          данных.
+        </p>
+
+        <h2>Изменения</h2>
+        <p>Если уведомление изменится, новая версия будет опубликована на этой странице с новой датой.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -87,6 +87,15 @@ export function AuthPage({ onContinueWithout }: Props) {
         <button type="button" className="auth-skip-btn" onClick={onContinueWithout}>
           {t('auth.continueWithout')}
         </button>
+
+        <a
+          className="auth-privacy-link"
+          href="/privacy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('common.privacy')}
+        </a>
       </div>
     </div>
   );

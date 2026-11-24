@@ -1,5 +1,6 @@
 {
   "common": {
+    "privacy": "Privacidad",
     "loading": "Cargando…"
   },
   "header": {
@@ -15,7 +16,7 @@
   },
   "tabs": {
     "grammar": "📚 Gramática",
-    "murphy": "📖 Libros Murphy",
+    "murphy": "📖 Guía Murphy",
     "tenses": "🕐 Árbol de tiempos",
     "practice": "🌳 Hoy"
   },
@@ -73,7 +74,8 @@
     "searchPlaceholder": "Buscar unidades o temas…",
     "clearSearch": "Borrar búsqueda",
     "noResults": "Sin resultados",
-    "alertNoUnits": "¡Marca al menos una unidad como aprendida primero!"
+    "alertNoUnits": "¡Marca al menos una unidad como aprendida primero!",
+    "disclaimer": "Guía de estudio no oficial. Las explicaciones se han escrito de forma independiente para esta aplicación y no reproducen el texto ni los ejercicios de los libros. «Essential Grammar in Use» y «English Grammar in Use», de Raymond Murphy, y «Advanced Grammar in Use», de Martin Hewings, están publicados por Cambridge University Press. Esta aplicación no está afiliada a los autores ni a la editorial, ni cuenta con su aprobación. Los números de unidad solo sirven para encontrar el tema en tu propio ejemplar."
   },
   "tensesTab": {
     "introLead": "Árbol interactivo para elegir el tiempo verbal.",

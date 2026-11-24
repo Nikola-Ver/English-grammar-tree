@@ -359,6 +359,7 @@ export function MurphyTab({ done, onToggleRule, onReset, targetRuleId }: Props) 
         ))}
       </div>
       {!hasResults && <div className="no-results">{t('murphy.noResults')}</div>}
+      <p className="murphy-disclaimer">{t('murphy.disclaimer')}</p>
     </div>
   );
 }
