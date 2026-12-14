@@ -635,22 +635,38 @@
   gap: 8px;
   align-items: center;
 }
-.pr-tree-tools select {
-  background: var(--bg);
+.pr-tree-tools select,
+.cr-select {
+  appearance: none;
+  background: var(--bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%237d859b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
   color: var(--text);
   border: 1px solid var(--border2);
-  padding: 7px 10px;
-  min-width: 0;
+  padding-inline: 12px 34px;
+  text-overflow: ellipsis;
+}
+.pr-tree-tools select {
+  padding-block: 7px;
+  min-width: min(9.5em, 50% - 4px);
   border-radius: 9px;
+  cursor: pointer;
   font:
     500 13px "Outfit",
     system-ui,
     sans-serif;
-  cursor: pointer;
-  text-overflow: ellipsis;
+}
+@media (forced-colors: active) {
+  .pr-tree-tools select,
+  .cr-select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 12px;
+  }
 }
 .pr-tree-tools .pr-tree-rules {
   flex: 1;
+  min-width: 0;
 }
 @container (max-width: 560px) {
   .pr-branch {
@@ -690,7 +706,7 @@
     flex-wrap: wrap;
   }
   .pr-tree-tools select {
-    max-width: 49%;
+    max-width: calc(50% - 4px);
     min-height: 42px;
   }
   .pr-tree-tools .pr-tree-rules {

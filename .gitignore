@@ -73,6 +73,7 @@ node_modules/
 
 # local docs
 PLANS.md
+/docs/
 
 # i18n build artifacts (regenerate with scripts/dump-rule-i18n-source.ts)
 app/i18n/generated/

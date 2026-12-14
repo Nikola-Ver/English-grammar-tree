@@ -60,13 +60,9 @@
   width: 100%;
   min-width: 0;
   flex: 1;
-  padding: 11px 12px;
-  border: 1px solid var(--border2);
+  padding-block: 11px;
   border-radius: 11px;
-  background: var(--bg);
-  color: var(--text);
   font-size: 14px;
-  text-overflow: ellipsis;
 }
 .cr-example {
   font-size: 13px;
