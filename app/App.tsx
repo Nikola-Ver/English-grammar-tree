@@ -183,7 +183,7 @@ function AppContent() {
   }
 
   return (
-    <PracticeProvider>
+    <PracticeProvider key={userId ?? 'guest'}>
       <div className="wrap">
         <Header
           theme={theme}

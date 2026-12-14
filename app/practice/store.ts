@@ -52,6 +52,8 @@ export interface PracticeState {
   badges: Record<string, number>;
   bosses: Record<string, { best: number; passedAt?: number }>;
   games: Record<string, { best: number; plays: number }>;
+  /** Latest first attempt per personal question. No conversation text in practice state. */
+  corrections: Record<string, { day: number; correct: boolean }>;
   xp: number;
   /** rules flagged by repeated real-world mistakes reported through the Claude connector */
   shaky: Record<string, ShakyEntry>;
@@ -62,7 +64,9 @@ export interface PracticeState {
   resetAt?: number;
 }
 
-const LS_KEY = 'practice_v1';
+const GUEST_KEY = 'practice_v1:guest';
+const accountKey = (uid: string) => `practice_v1:user:${uid}`;
+let storageKey = GUEST_KEY;
 export const PRACTICE_CHANGED_EVENT = 'practice-changed';
 export const GOAL_OPTIONS = [30, 50, 100, 150];
 export const XP_CORRECT = 10;
@@ -79,6 +83,7 @@ export function emptyState(): PracticeState {
     badges: {},
     bosses: {},
     games: {},
+    corrections: {},
     xp: 0,
     shaky: {},
     claudeAt: 0,
@@ -88,7 +93,25 @@ export function emptyState(): PracticeState {
 
 function load(): PracticeState {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    let raw = localStorage.getItem(storageKey);
+    if (!raw && storageKey === GUEST_KEY) {
+      // Older versions shared a key across accounts. Never attribute coaching
+      // history with no owner to a guest or the next person who signs in.
+      // Leave that copy intact and restore private practice from Firestore.
+      const old = localStorage.getItem('practice_v1');
+      if (old) {
+        const legacy = JSON.parse(old) as Partial<PracticeState>;
+        if (
+          legacy.claudeAt ||
+          Object.keys(legacy.corrections ?? {}).length ||
+          Object.keys(legacy.shaky ?? {}).length
+        )
+          return emptyState();
+        raw = old;
+        localStorage.setItem(GUEST_KEY, old);
+        localStorage.removeItem('practice_v1');
+      }
+    }
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw) as Partial<PracticeState>;
     const base = emptyState();
@@ -114,9 +137,41 @@ export function flushLocal() {
   if (persistTimer) clearTimeout(persistTimer);
   persistTimer = null;
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    return true;
   } catch {
     // storage full or blocked — state stays in memory
+    return false;
+  }
+}
+
+/** Signed-in practice belongs only to its owner. Claim guest work once on sign-in. */
+export function switchPracticeOwner(uid: string | null) {
+  const next = uid ? accountKey(uid) : GUEST_KEY;
+  if (next === storageKey) return;
+  const guest = storageKey === GUEST_KEY && state.updatedAt ? state : null;
+  if (persistTimer) flushLocal();
+  storageKey = next;
+  state = load();
+  if (guest && uid) {
+    state = mergeStates(state, guest);
+    if (flushLocal()) {
+      try {
+        localStorage.removeItem(GUEST_KEY);
+      } catch {
+        // Storage disabled.
+      }
+    }
+  }
+  emit();
+}
+
+/** Called after stopping sync during account deletion. */
+export function removeLocalPractice(uid: string) {
+  try {
+    localStorage.removeItem(accountKey(uid));
+  } catch {
+    // Storage disabled.
   }
 }
 
@@ -225,6 +280,8 @@ export function levelFromXp(xp: number): { level: number; into: number; span: nu
 // ---------------------------------------------------------------------------
 
 export interface AnswerOptions {
+  /** Credit only the first attempt per day and never substitute an unrelated catalogue item. */
+  correctionId?: string;
   /** update the SRS schedule (false for arcade-only generated rounds) */
   srs?: boolean;
   /** extra XP (combo bonuses) */
@@ -236,6 +293,8 @@ export interface AnswerOptions {
 export function recordAnswer(itemId: string | null, correct: boolean, opts: AnswerOptions = {}) {
   const now = Date.now();
   const today = dayNumber(now);
+  const id = opts.correctionId;
+  if (id && state.corrections[id]?.day === today) return 0;
   const key = dayKey(today);
   const gained = (correct ? XP_CORRECT : XP_WRONG) + (opts.bonus ?? 0);
   const day = { ...(state.days[key] ?? { xp: 0, n: 0, c: 0, s: 0, ms: 0 }) };
@@ -254,6 +313,7 @@ export function recordAnswer(itemId: string | null, correct: boolean, opts: Answ
   commit({
     ...state,
     items,
+    ...(id ? { corrections: { ...state.corrections, [id]: { day: today, correct } } } : {}),
     days: { ...state.days, [key]: day },
     streak,
     xp: state.xp + gained,
@@ -444,6 +504,10 @@ export function mergeStates(a0: PracticeState, b0: PracticeState): PracticeState
     const cur = games[k];
     games[k] = cur ? { best: Math.max(cur.best, v.best), plays: Math.max(cur.plays, v.plays) } : v;
   }
+  const corrections = { ...a.corrections };
+  for (const [id, attempt] of Object.entries(b.corrections ?? {})) {
+    if (!corrections[id] || corrections[id].day < attempt.day) corrections[id] = attempt;
+  }
   const shaky: Record<string, ShakyEntry> = { ...(a.shaky ?? {}) };
   for (const [r, e] of Object.entries(b.shaky ?? {})) {
     const cur = shaky[r];
@@ -465,6 +529,7 @@ export function mergeStates(a0: PracticeState, b0: PracticeState): PracticeState
     badges,
     bosses,
     games,
+    corrections,
     xp: Math.max(a.xp, b.xp ?? 0),
     shaky,
     claudeAt: Math.max(a.claudeAt ?? 0, b.claudeAt ?? 0),
@@ -487,6 +552,7 @@ export function normalizeState(raw: Partial<PracticeState> | undefined): Practic
     badges: raw.badges ?? {},
     bosses: raw.bosses ?? {},
     games: raw.games ?? {},
+    corrections: raw.corrections ?? {},
     shaky: raw.shaky ?? {},
     claudeAt: raw.claudeAt ?? 0,
   };
@@ -518,6 +584,12 @@ export function practicePatch(
     if (!old || old.xp !== d.xp || old.n !== d.n || old.s !== d.s || old.ms !== d.ms) days[k] = d;
   }
   if (Object.keys(days).length) patch.days = days;
+  // Avoid overwriting a newer attempt on another device when this device reviews a different edit.
+  const corrections: PracticeState['corrections'] = {};
+  for (const [id, attempt] of Object.entries(cur.corrections)) {
+    if (!base.corrections[id] || attempt.day > base.corrections[id].day) corrections[id] = attempt;
+  }
+  if (Object.keys(corrections).length) patch.corrections = corrections;
   for (const key of TOP_LEVEL_MAPS) {
     if (JSON.stringify(cur[key]) !== JSON.stringify(base[key])) patch[key] = cur[key];
   }

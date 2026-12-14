@@ -41,14 +41,17 @@ export function decodeFields(fields) {
 
 async function fail(res, what) {
   let detail = '';
+  let reason = '';
   try {
     const body = await res.json();
     detail = body?.error?.message ?? '';
+    reason = body?.error?.status ?? '';
   } catch {
     // no JSON body
   }
   const err = new Error(`${what} failed (${res.status}${detail ? `: ${detail}` : ''})`);
   err.status = res.status;
+  err.reason = reason;
   return err;
 }
 
@@ -81,19 +84,30 @@ export function createCloud(auth, onRefreshToken) {
 
   /** Read users/{uid}/practice/{name}; null when the document does not exist. */
   async function getDoc(name) {
-    const res = await fetch(docUrl(name), { headers: { authorization: `Bearer ${await token()}` } });
-    if (res.status === 404) return null;
+    return (await snapshot(name)).data;
+  }
+
+  async function snapshot(name) {
+    const res = await fetch(docUrl(name), {
+      headers: { authorization: `Bearer ${await token()}` },
+    });
+    if (res.status === 404) return { data: null, precondition: { exists: false } };
     if (!res.ok) throw await fail(res, `Reading ${name}`);
     const body = await res.json();
-    return decodeFields(body.fields ?? {});
+    return {
+      data: decodeFields(body.fields ?? {}),
+      precondition: body.updateTime ? { updateTime: body.updateTime } : { exists: true },
+    };
   }
 
   /**
    * Merge-write: only the listed field paths are touched. A path that is listed but missing
    * from `data` is deleted.
    */
-  async function patchDoc(name, data, fieldPaths) {
-    const qs = fieldPaths.map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`).join('&');
+  async function patchDoc(name, data, fieldPaths, precondition = {}) {
+    const qs = new URLSearchParams();
+    for (const p of fieldPaths) qs.append('updateMask.fieldPaths', p);
+    for (const [k, v] of Object.entries(precondition)) qs.set('currentDocument.' + k, String(v));
     const res = await fetch(`${docUrl(name)}?${qs}`, {
       method: 'PATCH',
       headers: { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' },
@@ -102,5 +116,5 @@ export function createCloud(auth, onRefreshToken) {
     if (!res.ok) throw await fail(res, `Writing ${name}`);
   }
 
-  return { getDoc, patchDoc };
+  return { getDoc, snapshot, patchDoc };
 }

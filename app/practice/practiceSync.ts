@@ -12,7 +12,7 @@
  */
 import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { pullClaudeLog, stopClaudeLog } from './claudeLog';
+import { stopClaudeLog, watchClaudeLog } from './claudeLog';
 import {
   applyRemote,
   getState,
@@ -20,6 +20,7 @@ import {
   type PracticeState,
   practicePatch,
   setLocalChangeHook,
+  switchPracticeOwner,
 } from './store';
 
 const PUSH_DEBOUNCE_MS = 4000;
@@ -51,6 +52,7 @@ async function pushNow(): Promise<void> {
   const uid = currentUid;
   if (!uid || !ready || !navigator.onLine) return;
   if (pushing) await pushing;
+  if (currentUid !== uid || !ready) return;
   const cur = getState();
   const patch = practicePatch(cur, lastSynced);
   if (!patch) return;
@@ -92,8 +94,8 @@ async function pull(): Promise<void> {
       lastSynced = null;
     }
     ready = true;
-    // Mistakes reported by the Claude connector (applied on top of the merged state).
-    void pullClaudeLog(uid);
+    // Listen only after merging the account’s high-water mark to avoid counting a review twice.
+    watchClaudeLog(uid);
     // Upload whatever this device has that the server lacks.
     if (practicePatch(getState(), lastSynced)) await pushNow();
   } catch {
@@ -121,8 +123,10 @@ function onOnline() {
 }
 
 export function startPracticeSync(uid: string) {
+  if (currentUid === uid) return;
   stopPracticeSync();
   currentUid = uid;
+  switchPracticeOwner(uid);
   ready = false;
   lastSynced = null;
   setLocalChangeHook(schedulePush);
@@ -141,6 +145,7 @@ export function stopPracticeSync() {
   ready = false;
   setLocalChangeHook(null);
   stopClaudeLog();
+  switchPracticeOwner(null);
   document.removeEventListener('visibilitychange', onVisibility);
   window.removeEventListener('pagehide', onPageHide);
   window.removeEventListener('online', onOnline);

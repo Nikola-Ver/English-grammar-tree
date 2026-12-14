@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { markRulesDone } from '../../hooks/useProgress';
 import { getClaudeLog, subscribeClaudeLog } from '../../practice/claudeLog';
 import { flushPracticeSync } from '../../practice/practiceSync';
 import type { PracticeRequest } from '../../practice/spec';
@@ -84,8 +85,23 @@ export function PracticeProvider({ children }: Props) {
   // Mistakes reported by the Claude connector send items of that rule back to training.
   const claudeLog = useSyncExternalStore(subscribeClaudeLog, getClaudeLog, getClaudeLog);
   useEffect(() => {
-    if (index && claudeLog.length) ingestClaudeMistakes(claudeLog, (r) => index.byRule.get(r));
-  }, [index, claudeLog]);
+    if (!engine || !index || !claudeLog.length || claudeLog !== getClaudeLog()) return;
+    const since = getState().claudeAt;
+    if (!ingestClaudeMistakes(claudeLog, (r) => index.byRule.get(r))) return;
+    const updated = engine.masteryMap(index, getState());
+    const known = claudeLog.filter((m) => {
+      const rule = updated.get(m.r);
+      return (
+        m.at > since &&
+        (m.k === 'known' || m.k === 'ok') &&
+        index.rules.get(m.r)?.track === 'grammar' &&
+        rule &&
+        !rule.shaky &&
+        rule.stage >= 3
+      );
+    });
+    if (known.length) markRulesDone(engine.GRAMMAR_SK, [...new Set(known.map((m) => m.r))]);
+  }, [engine, index, claudeLog]);
 
   // Installed-PWA icon badge: number of wilting rules.
   useEffect(() => {

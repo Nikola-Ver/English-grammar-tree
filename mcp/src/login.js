@@ -22,9 +22,9 @@ history.replaceState(null, '', location.pathname);
 fetch('/token', { method: 'POST', headers: { 'content-type': 'application/json' },
   body: JSON.stringify(Object.fromEntries(p)) })
   .then((r) => { if (!r.ok) throw new Error(); m.textContent = 'Connected ✓';
-    d.textContent = 'You can close this tab and go back to Claude.'; })
+    d.textContent = 'You can close this tab and return to your assistant.'; })
   .catch(() => { m.textContent = 'Could not connect';
-    d.textContent = 'Go back to Claude and start the connection again.'; });
+    d.textContent = 'Return to your assistant and start the connection again.'; });
 </script>`;
 
 function openBrowser(url) {
@@ -85,10 +85,12 @@ export function startLogin() {
     }
     res.writeHead(404).end();
   });
-  const timer = setTimeout(() => {
+  function cancel() {
+    if (active?.done !== done) return;
     close();
     finish(null);
-  }, LISTEN_MS);
+  }
+  const timer = setTimeout(cancel, LISTEN_MS);
   function close() {
     clearTimeout(timer);
     server.close();
@@ -96,13 +98,16 @@ export function startLogin() {
     active = null;
   }
   const ready = new Promise((resolve, reject) => {
-    server.once('error', reject);
+    server.once('error', (err) => {
+      cancel();
+      reject(err);
+    });
     server.listen(0, '127.0.0.1', () => {
       const url = `${APP_URL}/#connect=${server.address().port}.${state}`;
       openBrowser(url);
       resolve(url);
     });
   });
-  active = { url: ready, done };
+  active = { url: ready, done, cancel };
   return active;
 }

@@ -433,7 +433,6 @@
 .level-content.level-content--closing .rules-grid .rule-item,
 .level-block.closing .rules-grid .rule-item {
   animation: ruleItemExit 0.36s cubic-bezier(0.45, 0, 0.6, 1) both;
-  animation-delay: 0s;
   animation-delay: calc(var(--anim-delay, 0s) * 0.48);
 }
 

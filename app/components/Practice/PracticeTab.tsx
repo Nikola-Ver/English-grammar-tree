@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthSync } from '../../context/AuthSyncContext';
 import { readDoneMap } from '../../hooks/useProgress';
 import type { Challenge } from '../../practice/challenge';
+import { getClaudeLog, subscribeClaudeLog } from '../../practice/claudeLog';
+import { isCorrection } from '../../practice/corrections';
 import {
   BADGES,
   dueItemIds,
@@ -28,7 +30,7 @@ import { usePracticeState } from '../../practice/usePracticeState';
 import { SYNC_APPLIED_EVENT } from '../../services/syncRegistry';
 import { useSocial } from '../../social/stats';
 import { LeaderboardPanel } from '../Social/LeaderboardPanel';
-import { ClaudeCard } from './ClaudeCard';
+import { Corrections } from './Corrections';
 import { GamesSection } from './GamesSection';
 import { usePractice } from './PracticeProvider';
 import { ProgressPanel } from './ProgressPanel';
@@ -37,10 +39,11 @@ import { TreeView } from './TreeView';
 import './Practice.css';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const SECTIONS = ['tree', 'games', 'leaderboard', 'progress', 'badges'] as const;
+const SECTIONS = ['tree', 'corrections', 'games', 'leaderboard', 'progress', 'badges'] as const;
 type Section = (typeof SECTIONS)[number];
 const SECTION_ICONS: Record<Section, string> = {
   tree: '🌳',
+  corrections: '✍️',
   games: '🎮',
   leaderboard: '🏆',
   progress: '📊',
@@ -96,6 +99,8 @@ export function PracticeTab({
   const done = useDoneMap();
   const index = useMemo(() => indexFor(i18n), [i18n, i18n.language]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [reviewRule, setReviewRule] = useState<string | null>(null);
+  const reviews = useSyncExternalStore(subscribeClaudeLog, getClaudeLog, getClaudeLog);
   const [section, setSection] = useState<Section>(() =>
     inviteCode ? 'leaderboard' : initialSection(),
   );
@@ -141,7 +146,8 @@ export function PracticeTab({
   const masteredGrammar = useMemo(() => {
     if (!mastery) return 0;
     let n = 0;
-    for (const id of index.grammarOrder) if ((mastery.get(id)?.stage ?? 0) >= 3) n++;
+    for (const id of index.grammarOrder)
+      if ((mastery.get(id)?.stage ?? 0) >= 3 && !mastery.get(id)?.shaky) n++;
     return n;
   }, [mastery, index]);
   const wilting = useMemo(() => {
@@ -310,7 +316,10 @@ export function PracticeTab({
             type="button"
             className={`pr-subnav-btn${section === s ? ' on' : ''}`}
             aria-current={section === s ? 'page' : undefined}
-            onClick={() => setSection(s)}
+            onClick={() => {
+              setReviewRule(null);
+              setSection(s);
+            }}
           >
             <span className="pr-subnav-icon">{SECTION_ICONS[s]}</span>
             <span className="pr-subnav-label">{t(`practice.sections.${s}`)}</span>
@@ -359,7 +368,9 @@ export function PracticeTab({
                 <div className="pr-leaf-card-title">{title(selected)}</div>
                 <div className="pr-leaf-card-meta">
                   {t(`practice.stage.icon${sel?.stage ?? 0}`)}{' '}
-                  {t(`practice.stage.name${sel?.stage ?? 0}`)}
+                  {sel?.shaky
+                    ? t('practice.stage.shaky')
+                    : t(`practice.stage.name${sel?.stage ?? 0}`)}
                   {sel?.wilting ? ` · 🍂 ${t('practice.stage.wilting')}` : ''}
                   {sel?.accuracy != null
                     ? ` · ${t('practice.accuracy', { pct: Math.round(sel.accuracy * 100) })}`
@@ -367,13 +378,27 @@ export function PracticeTab({
                   {sel ? ` · ${t('practice.itemsSeen', { seen: sel.seen, total: sel.total })}` : ''}
                 </div>
                 <div className="pr-actions">
-                  <button
-                    type="button"
-                    className="pr-btn primary"
-                    onClick={() => start({ type: 'rule', ruleId: selected })}
-                  >
-                    🎯 {t('practice.practise')}
-                  </button>
+                  {!!sel?.total && (
+                    <button
+                      type="button"
+                      className="pr-btn primary"
+                      onClick={() => start({ type: 'rule', ruleId: selected })}
+                    >
+                      🎯 {t('practice.practise')}
+                    </button>
+                  )}
+                  {reviews.some((entry) => entry.r === selected && isCorrection(entry)) && (
+                    <button
+                      type="button"
+                      className="pr-btn"
+                      onClick={() => {
+                        setReviewRule(selected);
+                        setSection('corrections');
+                      }}
+                    >
+                      ✍️ {t('review.title')}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="pr-btn ghost"
@@ -426,6 +451,17 @@ export function PracticeTab({
         </>
       )}
 
+      {section === 'corrections' && (
+        <Corrections
+          key={user?.uid ?? 'guest'}
+          preferredRule={reviewRule}
+          state={state}
+          ruleTitle={title}
+          onOpenRule={onOpenRule}
+          onSignIn={onSignIn}
+        />
+      )}
+
       {section === 'games' && (
         <section className="pr-card">
           <div className="pr-card-head">
@@ -458,7 +494,9 @@ export function PracticeTab({
 
       {section === 'progress' && (
         <>
-          <ClaudeCard state={state} ruleTitle={title} />
+          <button type="button" className="pr-btn" onClick={() => setSection('corrections')}>
+            ✍️ {t('review.title')} →
+          </button>
           <TrapsCard index={index} state={state} />
           <section className="pr-card">
             <div className="pr-card-head">

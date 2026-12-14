@@ -78,7 +78,7 @@
   <body>
     <main>
       <h1>Privacy notice</h1>
-      <p class="muted">English Grammar Tree · Last updated: 24 November 2026</p>
+      <p class="muted">English Grammar Tree · Last updated: 14 December 2026</p>
       <nav><a href="/">← Back to the app</a> · <a href="#ru">Русская версия</a></nav>
 
       <h2>Who runs this app</h2>
@@ -98,7 +98,7 @@
       </p>
 
       <h2>If you sign in with Google</h2>
-      <p>Signing in is optional. It turns on sync between devices, the leaderboard and the Claude connector. The app then stores, in your account:</p>
+      <p>Signing in is optional. It turns on sync between devices, the leaderboard and the MCP connector. The app then stores, in your account:</p>
       <ul>
         <li><strong>Account details from Google:</strong> your name, email address and profile photo address.</li>
         <li><strong>Learning progress:</strong> which rules and units you marked as learned, and when.</li>
@@ -123,15 +123,21 @@
         and stay that way until you change the setting.
       </p>
 
-      <h2>The optional Claude connector</h2>
+      <h2>The optional MCP connector</h2>
       <p>
-        If you connect the app to Claude, a small program on your own computer keeps a sign-in token and a copy of
-        your practice data in the folder <code>~/.english-grammar-tree</code>. It uploads to your account the
-        English mistakes Claude noticed in your messages (the text you wrote, the corrected version, a short note
-        and the rule), drill results and "shaky rule" flags. You can stop the text itself from being uploaded by
-        setting <code>EGT_NO_TEXT=1</code>, delete single entries or the whole log in the app, and remove the local
-        files by disconnecting. Your conversations with Claude are handled by Anthropic under its own terms and
-        privacy policy, not by this app.
+        The connector keeps a sign-in token, practice data and queued entries in
+        <code>~/.english-grammar-tree</code> on your computer. Reading progress does not upload the queue.
+        If you enable automatic examples, the connector sends new illustrative reviews directly to your
+        account as you practise. Your assistant supplies the examples. The connector does not anonymise
+        them. The <code>sync</code> tool sends all manually queued entries. These can include original
+        or example sentences, revisions, style suggestions, notes, quizzes, drill results and rule status.
+        Set <code>EGT_NO_TEXT=1</code> to omit sentences, labels, notes and quizzes from uploads.
+        The app loads your private corrections after you sign in and clears them from memory when
+        you sign out. Other learners, including friends, cannot see them. Practice results are stored
+        separately for each account in the browser. You can delete entries or clear the log under
+        <strong>Today → Corrections</strong>. Earned XP and first-attempt results stay in your practice data.
+        Disconnecting deletes the connector’s local files. Your assistant provider handles your conversations
+        under its own terms and privacy policy.
       </p>
 
       <h2>Services the app relies on</h2>
@@ -170,7 +176,7 @@
         Account data is kept until you delete it. The <strong>Delete account</strong> button on the Account page
         removes your account, progress, notes, practice data, profile card, friend code and friendships from the
         database, and clears the app's data in that browser. Signing out alone does not delete anything. Files
-        created by the Claude connector on your computer stay until you disconnect it.
+        created by the MCP connector on your computer stay until you disconnect it.
       </p>
 
       <h2>Your rights</h2>
@@ -187,7 +193,7 @@
 
       <section id="ru" lang="ru">
         <h1>Уведомление о конфиденциальности</h1>
-        <p class="muted">English Grammar Tree · Обновлено: 24 ноября 2026 г.</p>
+        <p class="muted">English Grammar Tree · Обновлено: 14 декабря 2026 г.</p>
 
         <h2>Кто ведёт приложение</h2>
         <p>
@@ -206,7 +212,7 @@
         </p>
 
         <h2>Если вы входите через Google</h2>
-        <p>Вход необязателен. Он включает синхронизацию между устройствами, таблицу лидеров и коннектор Claude. В вашем аккаунте приложение хранит:</p>
+        <p>Вход необязателен. Он включает синхронизацию между устройствами, таблицу лидеров и коннектор MCP. В вашем аккаунте приложение хранит:</p>
         <ul>
           <li><strong>Данные аккаунта Google:</strong> имя, адрес электронной почты и адрес фото профиля.</li>
           <li><strong>Прогресс:</strong> какие правила и юниты вы отметили изученными и когда.</li>
@@ -231,15 +237,20 @@
           такими, пока вы не измените настройку.
         </p>
 
-        <h2>Необязательный коннектор Claude</h2>
+        <h2>Необязательный коннектор MCP</h2>
         <p>
-          Если вы подключаете приложение к Claude, небольшая программа на вашем компьютере хранит токен входа и
-          копию данных тренировок в папке <code>~/.english-grammar-tree</code>. Она загружает в ваш аккаунт ошибки
-          в английском, которые Claude заметил в ваших сообщениях (написанный вами текст, исправленный вариант,
-          короткое пояснение и правило), результаты упражнений и отметки «шаткое правило». Загрузку самого текста
-          можно отключить переменной <code>EGT_NO_TEXT=1</code>, отдельные записи или весь журнал можно удалить в
-          приложении, а локальные файлы удаляются при отключении коннектора. Ваши разговоры с Claude обрабатывает
-          Anthropic по своим условиям и политике конфиденциальности, а не это приложение.
+          Коннектор хранит токен входа, данные тренировок и очередь записей в папке
+          <code>~/.english-grammar-tree</code> на вашем компьютере. При чтении прогресса очередь не отправляется.
+          Если включена автоматическая отправка примеров, коннектор сразу передаёт новые учебные примеры
+          в ваш аккаунт. Примеры составляет ассистент. Коннектор не обезличивает текст самостоятельно.
+          Команда <code>sync</code> отправляет все записи из ручной очереди. Они могут включать исходные
+          или учебные примеры, исправления, стилистические советы, пояснения, задания, результаты тренировок
+          и статус правил. Чтобы исключить тексты, заголовки, пояснения и задания из загрузки, задайте
+          <code>EGT_NO_TEXT=1</code>. Приложение хранит копию исправлений в браузере. В разделе
+          <strong>«Сегодня → Исправления»</strong> можно удалить отдельные записи или весь журнал.
+          Заработанные XP и результаты первых попыток остаются в данных тренировок. Отключение коннектора
+          удаляет его локальные файлы. Сервис вашего ассистента обрабатывает беседы согласно своим условиям
+          и политике конфиденциальности.
         </p>
 
         <h2>Сервисы, на которых работает приложение</h2>
@@ -278,7 +289,7 @@
           Данные аккаунта хранятся, пока вы их не удалите. Кнопка <strong>«Удалить аккаунт»</strong> на странице
           аккаунта удаляет из базы данных аккаунт, прогресс, заметки, данные тренировок, карточку профиля, код
           друга и связи с друзьями, а также очищает данные приложения в этом браузере. Выход из аккаунта сам по
-          себе ничего не удаляет. Файлы коннектора Claude на вашем компьютере остаются, пока вы его не отключите.
+          себе ничего не удаляет. Файлы коннектора MCP на вашем компьютере остаются, пока вы его не отключите.
         </p>
 
         <h2>Ваши права</h2>

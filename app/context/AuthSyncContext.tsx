@@ -35,7 +35,7 @@ import {
   startPracticeSync,
   stopPracticeSync,
 } from '../practice/practiceSync';
-import { resetPractice } from '../practice/store';
+import { removeLocalPractice } from '../practice/store';
 import {
   deleteAllUserData,
   deleteNoteFromFirestore,
@@ -796,7 +796,7 @@ export function AuthSyncProvider({ children }: { children: ReactNode }) {
     await deletePracticeData(uid).catch(() => {});
     await deleteAllUserData(uid);
     clearSyncProgressLocalStorage();
-    resetPractice();
+    removeLocalPractice(uid);
     await deleteUser(userRef.current);
     setSyncStatus('idle');
     setLastSyncAt(null);

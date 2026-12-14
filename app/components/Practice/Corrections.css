@@ -1,0 +1,306 @@
+.cr-review,
+.cr-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cr-review {
+  --review-muted: color-mix(in srgb, var(--muted2) 78%, var(--text));
+  --review-good: color-mix(in srgb, var(--pr-ok) 72%, var(--text));
+  --review-bad: color-mix(in srgb, var(--pr-bad) 75%, var(--text));
+  background:
+    radial-gradient(ellipse 75% 175px at top left, var(--grad-tint1), transparent), var(--bg2);
+  padding: clamp(15px, 3vw, 26px);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.cr-stack small,
+.cr-muted,
+.cr-progress,
+.cr-pager,
+.cr-review small {
+  color: var(--review-muted, var(--muted2));
+  font-size: 13px;
+}
+.cr-review h2 {
+  font:
+    400 25px / 1.16 "DM Serif Display",
+    Georgia,
+    serif;
+}
+.cr-review .cr-stack {
+  gap: 10px;
+}
+.cr-review button,
+.cr-select,
+.cr-options button {
+  cursor: pointer;
+  font-family: inherit;
+}
+.cr-review button:disabled {
+  cursor: default;
+}
+.cr-row,
+.cr-pager,
+.cr-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cr-row {
+  justify-content: space-between;
+}
+.cr-row strong {
+  flex: 1;
+}
+.cr-select {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 11px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.cr-example {
+  font-size: 13px;
+  color: var(--review-muted);
+}
+.cr-example b {
+  display: inline-block;
+  background: var(--b2bg);
+  color: var(--b2);
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 2px 8px;
+  margin-right: 5px;
+}
+.cr-tabs {
+  min-width: 0;
+  border: none;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  width: fit-content;
+  max-width: 100%;
+}
+.cr-tabs button {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 9px;
+  padding: 8px 16px;
+  color: var(--review-muted);
+  border: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.cr-tabs [aria-pressed="true"] {
+  color: var(--text);
+  background: var(--bg3);
+  box-shadow: 0 1px 5px #0001;
+}
+.cr-tabs button:disabled {
+  opacity: 0.55;
+}
+.cr-tabs button:hover:enabled {
+  color: var(--b2);
+}
+.cr-line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  font-size: 17px;
+}
+.cr-line b {
+  font: 600 19px / 1 monospace;
+}
+.cr-line small {
+  display: block;
+  margin-bottom: 3px;
+}
+.cr-line + .cr-line {
+  margin-top: 14px;
+}
+.cr-line div[lang],
+.cr-full {
+  white-space: pre-wrap;
+}
+.cr-old b,
+.cr-old del {
+  color: var(--review-bad);
+}
+.cr-new b,
+.cr-new ins {
+  color: var(--review-good);
+}
+.cr-diff del,
+.cr-diff ins {
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.cr-diff del {
+  background: var(--pr-bad-bg);
+}
+.cr-diff ins {
+  text-underline-offset: 3px;
+  background: var(--pr-ok-bg);
+}
+.cr-note {
+  margin-top: 7px;
+  border-left: 3px solid var(--b2);
+  padding: 3px 13px;
+}
+.cr-note p {
+  font-size: 15px;
+  margin-top: 3px;
+}
+.cr-note strong {
+  font-weight: 550;
+  color: color-mix(in srgb, var(--b2) 70%, var(--text));
+}
+.cr-controls {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  justify-content: flex-start;
+}
+.cr-row .cr-pager {
+  margin-right: auto;
+  gap: 8px;
+}
+.cr-pager button,
+.cr-icon {
+  min-width: 38px;
+  padding: 9px 10px;
+}
+.cr-review .cr-primary {
+  background: linear-gradient(112deg, #6154cc, #7a37bf);
+  border-color: #b3b0ff44;
+  color: white;
+  font-weight: 600;
+}
+.cr-review .cr-primary:hover {
+  filter: brightness(1.12);
+}
+.cr-check {
+  cursor: pointer;
+  font-size: 14px;
+}
+.cr-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--b2);
+}
+.cr-full {
+  font-size: 18px;
+  line-height: 1.7;
+}
+.cr-diff + .cr-diff {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.cr-progress progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  accent-color: var(--b2);
+  margin-top: 8px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bg3);
+}
+.cr-progress progress::-webkit-progress-bar {
+  background: var(--bg3);
+}
+.cr-progress progress::-webkit-progress-value {
+  background: var(--b2);
+}
+.cr-question {
+  font-weight: 500;
+  font-size: 19px;
+}
+.cr-options {
+  display: grid;
+  gap: 8px;
+}
+.cr-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 11px;
+  color: var(--text);
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 16px;
+}
+.cr-options button b {
+  display: grid;
+  place-items: center;
+  background: var(--bg3);
+  border-radius: 7px;
+  min-width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.cr-options button:enabled:hover,
+.cr-select:hover {
+  border-color: var(--b2);
+}
+.cr-options button.right {
+  background: var(--pr-ok-bg);
+  border-color: var(--review-good);
+}
+.cr-options button.miss {
+  background: var(--pr-bad-bg);
+  border-color: var(--review-bad);
+}
+.cr-options button.right b {
+  color: var(--review-good);
+}
+.cr-options button.miss b {
+  color: var(--review-bad);
+}
+.cr-feedback:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  .cr-row button,
+  .cr-tabs button,
+  .cr-review button,
+  .cr-select {
+    min-height: 44px;
+  }
+  .cr-tabs {
+    width: 100%;
+  }
+  .cr-tabs button {
+    padding: 7px 8px;
+    font-size: 13px;
+    flex: 1 1 auto;
+  }
+  .cr-row button {
+    padding-inline: 11px;
+  }
+  .cr-select {
+    font-size: 16px;
+  }
+  .cr-controls .cr-pager {
+    flex-basis: 100%;
+  }
+  .cr-controls .cr-primary {
+    flex: 1;
+  }
+}

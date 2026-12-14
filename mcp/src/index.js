@@ -1,12 +1,14 @@
 /**
- * English Grammar Tree — local Claude connector (MCP server over stdio).
+ * English Grammar Tree — local coaching connector (MCP server over stdio).
  *
  * Runs on the learner's computer, keeps a copy of their progress in a local file and syncs
- * with the app's Firestore once a day (first use of the day) or on request. No hosting.
+ * from the app on first use each day. Manual entries stay queued. In opt-in example mode,
+ * log_corrections publishes only the new illustrative review.
  *
  * Bundled with the app's own practice code (scripts/build-mcp.mjs), so rule ids, exercises,
  * mastery and the "shaky" logic are exactly the app's.
  */
+import { createHash } from 'node:crypto';
 import readline from 'node:readline';
 import enGrammar from '../../app/i18n/rules/en/grammar.json';
 import {
@@ -20,14 +22,16 @@ import {
 } from '../../app/practice/claude.ts';
 import { getPracticeIndex } from '../../app/practice/items.ts';
 import { dayNumber, inMistakeDeck, ruleMastery } from '../../app/practice/srs.ts';
-import { levelFromXp, normalizeState, streakView } from '../../app/practice/store.ts';
+import { emptyState, levelFromXp, normalizeState, streakView } from '../../app/practice/store.ts';
+import { correctionGroups, parseQuestion } from '../../app/practice/corrections.ts';
 import { topTraps } from '../../app/practice/trapStats.ts';
 import { trapForRule } from '../../app/practice/traps.ts';
 import { createCloud } from './cloud.js';
 import { clearLocal, HOME, loadAuth, loadData, saveAuth, saveData } from './local.js';
 import { startLogin } from './login.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.4.0';
+const AUTO_EXAMPLES = process.env.EGT_AUTO_CORRECTIONS === 'examples';
 const LANG = process.env.EGT_LANG === 'ru' ? 'ru' : 'en';
 /** EGT_NO_TEXT=1: upload only which rule was broken, never what was written. */
 const NO_TEXT = !!process.env.EGT_NO_TEXT;
@@ -41,16 +45,18 @@ const TOPIC_TITLES = {
   w_polite: 'Sounding polite (too-direct requests)',
 };
 
-const INSTRUCTIONS = `English Grammar Tree is the user's English-learning app (grammar rules A1–C2, spaced repetition). The user connected it so that you act as their English coach in the background of every conversation, while still doing whatever they actually asked.
+const INSTRUCTIONS = AUTO_EXAMPLES
+  ? `English Grammar Tree is the learner’s connected app. During normal coaching, automatically call log_corrections once for up to four clear new corrections to the learner’s own English. Respect pauses. Only send newly invented, non-sensitive illustrations of the observed patterns, each with example=true, a short explanation and a fresh quiz. Never quote, paraphrase or store chat content, personal details, other people's drafts or code. Use list_rules to find suitable rule IDs. Distinguish optional style from mistakes. The tool publishes this review immediately. Never call sync for this, as it would send unrelated pending work. Report failures. Keep the learner's preferred feedback UI and local english_coach tracking. Use other tools only on request.`
+  : `English Grammar Tree is the user's English-learning app (grammar rules A1–C2, spaced repetition). The user connected it so that you act as their English coach in the background of every conversation, while still doing whatever they actually asked.
 
 How to work:
 1. In a conversation where the user writes in English, call get_progress once near the start (it is fast and local). Call list_rules once when you first need rule ids.
 2. Always answer the user's real request first. Then, if their own message contained genuine English mistakes (grammar, word choice, collocations, articles, prepositions, tense — not typos, casual lowercase or missing full stops), add a short "English note": the corrected version and a one-line reason. At most 3 corrections per message; prefer rules marked shaky or weak.
-3. Log every mistake you corrected with log_mistakes, choosing the closest rule_id. If nothing fits, skip logging rather than guess.
+3. Use log_corrections only for material the learner wants saved. Respect any preference against storing chat text. To practise a pattern without quoting the learner, write a fresh illustration and set example=true. Only use the learner's exact wording with permission. Group related edits in reading order with short explanations and fresh exercises. Optional quiz.passage supports listening and implied meaning. Use kind "style" for optional improvements. Never log the same edit twice. Use get_corrections to revisit earlier work.
 4. When log_mistakes or get_progress reports a rule as SHAKY (the user keeps breaking it in real writing even if the app shows it as done), say so plainly and offer a two-minute drill. Also remind them the app will make them retrain it.
 5. Practice in chat is real practice. Whenever the user wants to train (or accepts a drill), call get_drills, ask the exercises one at a time without showing the answer, judge each reply, and report every result with log_drill_result including its item_id. Correct answers raise the rule in the app (leaves grow on their tree), wrong ones send the exercise back for review, and a finished round counts as a training session towards their daily goal and streak. Never report an answer the user did not give.
 6. If you can see that the user does not really command a rule, even one the app shows as mastered (for example they get it right only by copying, avoid it, or explain it wrongly), mark it with flag_shaky and tell them why. Use it sparingly: for a single slip use log_mistakes instead.
-7. Progress syncs with the app on the first use each day. Call sync only when the user asks to sync or says they have just practised in the app.
+7. get_progress with refresh=true downloads current data without publishing pending entries. Only call sync when the learner wants to upload. Use mark_known only when the learner explicitly asks and you can explain the evidence.
 8. If the tools say the account is not connected, tell the user and offer to run connect.
 Never lecture; keep notes brief, and stop correcting if the user asks you to.`;
 
@@ -87,9 +93,16 @@ const RULE = new Map(RULES.map((r) => [r.id, r]));
 
 let auth = loadAuth();
 let data = loadData(auth?.uid ?? null);
+let pendingLogin = null;
 
 function allMistakes() {
-  return [...data.log, ...data.pending];
+  const all = [...data.log, ...data.pending];
+  return NO_TEXT ? all.map(withoutText) : all;
+}
+
+// Also protect a queue created before the connector switched to rule-only mode.
+function withoutText({ w, c, n, label, quiz, ...entry }) {
+  return { ...entry, w: '', c: '' };
 }
 
 /**
@@ -97,11 +110,17 @@ function allMistakes() {
  * apply it at the next sync, so Claude sees the result of a drill straight away.
  */
 function viewState() {
-  if (!data.state) return null;
-  const now = Date.now();
+  if (!data.state && !data.log.length && !data.pending.length) return null;
+  const state = data.state ?? emptyState();
+  const now = Math.max(Date.now(), state.claudeAt + 1);
   const waiting = data.pending.map((m) => ({ ...m, at: now }));
-  const next = applyClaudeMistakes(data.state, [...data.log, ...waiting], (r) => index.byRule.get(r), now);
-  return next ? { ...data.state, items: next.items, shaky: next.shaky } : data.state;
+  const next = applyClaudeMistakes(
+    state,
+    [...data.log, ...waiting],
+    (r) => index.byRule.get(r),
+    now,
+  );
+  return next ? { ...state, items: next.items, shaky: next.shaky } : state;
 }
 
 /** Exercises handed out by get_drills in this session: item id → { rule, round }. */
@@ -109,27 +128,51 @@ const issued = new Map();
 let rounds = 0;
 const roundStats = new Map();
 
-async function sync() {
+/** New automatic reviews bypass the manual queue entirely. Retry conflicting writers
+ * against the latest snapshot so two Codex chats cannot share a high-water mark. */
+async function sync(upload = false, batch = null, retries = 2) {
   if (!auth) throw new Error('Not connected. Run the connect tool first.');
   const cloud = createCloud(auth, saveAuth);
-  const [stateDoc, claudeDoc] = await Promise.all([cloud.getDoc('state'), cloud.getDoc('claude')]);
-  let remote = parseClaudeDoc(claudeDoc);
-  const now = Date.now();
-  const uploading = data.pending.map((m) => ({ ...m, at: now }));
-  // keep the cloud log bounded: drop the oldest entries beyond MAX_LOG
-  const overflow = Math.max(0, remote.length + uploading.length - MAX_LOG);
-  const dropped = remote.slice(0, overflow);
-  remote = remote.slice(overflow);
+  const [stateDoc, snapshot] = await Promise.all([cloud.getDoc('state'), cloud.snapshot('claude')]);
+  const claudeDoc = snapshot.data;
+  const remote = parseClaudeDoc(claudeDoc);
+  const now = Math.max(Date.now(), (stateDoc?.claudeAt ?? 0) + 1, (claudeDoc?.updatedAt ?? 0) + 1);
+  // A previous write may have succeeded before its response reached this process.
+  const present = new Set(remote.map((m) => m.id));
+  const pending = data.pending.filter((m) => !present.has(m.id));
+  const toSend = batch ? batch.filter((m) => !present.has(m.id)) : upload ? pending : [];
+  const uploading = toSend.map((m) => ({ ...(NO_TEXT ? withoutText(m) : m), at: now }));
+  const dropped = [];
+  if (uploading.length) {
+    // Leave room under Firestore's 1 MiB document limit for field names and metadata.
+    const bytes = (m) => Buffer.byteLength(JSON.stringify(m)) + 96;
+    let size = [...remote, ...uploading].reduce((n, m) => n + bytes(m), 0);
+    if (uploading.length > MAX_LOG || uploading.reduce((n, m) => n + bytes(m), 0) > 900000)
+      throw new Error('Pending reviews exceed the log limit. No entries were uploaded.');
+    while (remote.length + uploading.length > MAX_LOG || size > 900000) {
+      const old = remote.shift();
+      dropped.push(old);
+      size -= bytes(old);
+    }
+  }
   if (uploading.length || dropped.length) {
     const m = {};
-    for (const { id, ...rest } of uploading) m[id] = rest;
-    const paths = [...uploading, ...dropped].map((x) => `m.${x.id}`);
-    for (let i = 0; i < paths.length; i += 100) {
-      await cloud.patchDoc('claude', { v: 1, updatedAt: now, m }, [
-        'v',
-        'updatedAt',
-        ...paths.slice(i, i + 100),
-      ]);
+    for (const { id, r, ...rest } of uploading) {
+      m[id] = rest.k === 'style' || rest.k === 'known' ? { rule: r, ...rest } : { r, ...rest };
+    }
+    const paths = [...dropped, ...uploading].map((x) => `m.${x.id}`);
+    // One update, so the app never sees a partial batch with the same upload timestamp.
+    try {
+      await cloud.patchDoc(
+        'claude',
+        { v: 1, updatedAt: now, m },
+        ['v', 'updatedAt', ...paths],
+        snapshot.precondition,
+      );
+    } catch (error) {
+      if (retries > 0 && (error.status === 409 || error.reason === 'FAILED_PRECONDITION'))
+        return sync(upload, batch, retries - 1);
+      throw error;
     }
   }
   data = {
@@ -137,17 +180,19 @@ async function sync() {
     uid: auth.uid,
     state: stateDoc ? normalizeState(stateDoc) : null,
     log: [...remote, ...uploading],
-    pending: [],
+    pending: upload ? [] : pending,
     syncedAt: now,
     syncDay: dayNumber(now),
   };
-  saveData(data);
+  // A second client could be working on its queue. Leave the local file untouched
+  // when sending a single review and never read old entries back into the response.
+  if (!batch) saveData(data);
   return { uploaded: uploading.length };
 }
 
 /** Once a day, on first use. Never throws: the connector keeps working from the local copy. */
-async function dailySync() {
-  if (!auth || data.syncDay === dayNumber()) return null;
+async function dailySync(refresh = false) {
+  if (!auth || (!refresh && data.syncDay === dayNumber())) return null;
   try {
     await sync();
     return null;
@@ -179,7 +224,7 @@ function ruleView(id, state, all, now) {
     recent_examples: mine
       .slice(-2)
       .filter((x) => x.w)
-      .map((x) => `${x.w} → ${x.c}`),
+      .map((x) => `${x.example ? 'Illustration: ' : ''}${x.w} → ${x.c}`),
     in_claude_drills: data.drills[id] ?? null,
     _score:
       (shaky ? 100 : 0) +
@@ -314,7 +359,10 @@ function drills(ruleId, count) {
   else {
     const p = progress();
     ruleIds = [
-      ...new Set([...p.shaky_rules.map((s) => s.split(' — ')[0]), ...p.weakest_rules.map((r) => r.id)]),
+      ...new Set([
+        ...p.shaky_rules.map((s) => s.split(' — ')[0]),
+        ...p.weakest_rules.map((r) => r.id),
+      ]),
     ].slice(0, 3);
   }
   const out = [];
@@ -368,14 +416,140 @@ function ruleStatus(ruleId) {
 // Tools
 // ---------------------------------------------------------------------------
 
+const passage = { type: 'string', minLength: 1, maxLength: 300 };
+const ruleId = { type: 'string', description: 'Use an exact id from list_rules.' };
+const reviewSchema = {
+  type: 'object',
+  required: ['edits'],
+  properties: {
+    edits: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 10,
+      items: {
+        type: 'object',
+        required: ['rule_id', 'wrong', 'correct', 'note', ...(AUTO_EXAMPLES ? ['example'] : [])],
+        properties: {
+          rule_id: ruleId,
+          wrong: passage,
+          correct: passage,
+          note: passage,
+          example: {
+            type: 'boolean',
+            ...(AUTO_EXAMPLES ? { const: true } : {}),
+            description:
+              'True for a new illustration of an observed error instead of the learner’s own words.',
+          },
+          label: { type: 'string', maxLength: 80 },
+          kind: { type: 'string', enum: ['mistake', 'style'] },
+          quiz: {
+            type: 'object',
+            required: ['prompt', 'options', 'answer'],
+            properties: {
+              prompt: passage,
+              passage: {
+                type: 'string',
+                minLength: 1,
+                maxLength: 500,
+                description: 'Optional listening or reading passage.',
+              },
+              options: {
+                type: 'array',
+                minItems: 2,
+                maxItems: 5,
+                items: { type: 'string', maxLength: 180 },
+              },
+              answer: {
+                type: 'integer',
+                minimum: 0,
+                description: 'Zero-based index of the correct option.',
+              },
+              hint: { type: 'string', maxLength: 200 },
+              explanation: passage,
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+function prepareReview(edits) {
+  if (!Array.isArray(edits) || edits.length < 1 || edits.length > 10)
+    throw new Error('Provide 1 to 10 edits from a single message.');
+  const t = Date.now();
+  // Stable per account/day for a retried request or a lost Firestore reply.
+  const group = AUTO_EXAMPLES
+    ? 'a' +
+      createHash('sha256')
+        .update(
+          JSON.stringify([
+            auth?.uid,
+            dayNumber(t),
+            edits.map((e) => [e?.rule_id, e?.kind ?? 'mistake', e?.wrong, e?.correct]),
+          ]),
+        )
+        .digest('hex')
+        .slice(0, 24)
+    : newId();
+  return edits.map((e, order) => {
+    const invalid = (reason) => {
+      throw new Error(`Edit ${order + 1}: ${reason}`);
+    };
+    if (!RULE.has(e?.rule_id)) invalid('Unknown rule. Use list_rules.');
+    if (AUTO_EXAMPLES && e.example !== true)
+      invalid(
+        'Automatic reviews require example=true and new, invented sentences. Never send chat text.',
+      );
+    if (!['mistake', 'style', undefined].includes(e.kind)) invalid('Unknown kind.');
+    if (e.example !== undefined && typeof e.example !== 'boolean')
+      invalid('Expected a boolean example flag.');
+    if (e.label !== undefined && (typeof e.label !== 'string' || e.label.length > 80))
+      invalid('Use a label up to 80 characters.');
+    if (
+      [e.wrong, e.correct, e.note].some(
+        (s) => typeof s !== 'string' || !s.trim() || s.length > 300,
+      ) ||
+      e.wrong === e.correct
+    )
+      invalid('Use distinct passages and a note, each 1–300 characters.');
+    const quiz = parseQuestion(e.quiz);
+    if (e.quiz !== undefined && !quiz)
+      invalid('Invalid quiz. Check the options and zero-based answer.');
+    return {
+      id: AUTO_EXAMPLES ? group + 'e' + order : newId(),
+      r: e.rule_id,
+      t,
+      at: 0,
+      group,
+      order,
+      w: NO_TEXT ? '' : e.wrong,
+      c: NO_TEXT ? '' : e.correct,
+      ...(e.example ? { example: true } : {}),
+      ...(e.kind === 'style' ? { k: 'style' } : {}),
+      ...(!NO_TEXT ? { n: cleanText(e.note) } : {}),
+      ...(!NO_TEXT && e.label ? { label: cleanText(e.label).slice(0, 80) } : {}),
+      ...(!NO_TEXT && quiz ? { quiz } : {}),
+    };
+  });
+}
+
 const TOOLS = [
   {
     name: 'get_progress',
     description:
-      "The user's English Grammar Tree progress: CEFR level, streak, mastery per level, shaky rules (rules they keep breaking in real writing), weakest rules with their own recent mistakes, and top interference traps. Local and fast; syncs with the app on the first call each day.",
-    inputSchema: { type: 'object', properties: {} },
-    run: async () => {
-      const warn = await dailySync();
+      "The user's English Grammar Tree progress, level, streak, mastery, shaky and weak rules, recent examples and traps. Refreshes on the first call each day without uploading pending entries.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        refresh: {
+          type: 'boolean',
+          description: 'Download fresh progress without uploading anything.',
+        },
+      },
+    },
+    run: async ({ refresh }) => {
+      const warn = await dailySync(refresh);
       return { ...(warn ? { warning: warn } : {}), ...progress() };
     },
   },
@@ -403,6 +577,115 @@ const TOOLS = [
     },
   },
   {
+    name: 'log_corrections',
+    description: AUTO_EXAMPLES
+      ? 'Automatically publish this new illustrative review to the learner’s own app. Require example=true. Only use fresh, unrelated example sentences for observed English patterns. Never send chat wording or sensitive data. Use kind=style for optional improvements. No separate sync.'
+      : 'Stage one personal review locally. Supply complete non-overlapping passages in reading order, each with a revision, explanation and preferably a new multiple-choice exercise. Optional style suggestions do not penalise mastery. Use sync to publish.',
+    inputSchema: reviewSchema,
+    run: async ({ edits }) => {
+      const entries = prepareReview(edits);
+      if (AUTO_EXAMPLES) {
+        const { uploaded } = await sync(false, entries);
+        return {
+          review_id: entries[0].group,
+          uploaded_entries: uploaded,
+          duplicate: !uploaded,
+          text_saved: !NO_TEXT,
+          waiting_for_sync: data.pending.length,
+        };
+      }
+      const warning = await dailySync();
+      data.pending.push(...entries);
+      saveData(data);
+      return {
+        ...(warning ? { warning } : {}),
+        review_id: entries[0].group,
+        saved: entries.length,
+        text_saved: !NO_TEXT,
+        waiting_for_sync: data.pending.length,
+        rules: [...new Set(entries.filter(isMistake).map((m) => m.r))].map(ruleStatus),
+      };
+    },
+  },
+  {
+    name: 'get_corrections',
+    description:
+      'Read the latest personal reviews, practice results and recurring mistakes. No uploads.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rule_id: ruleId,
+        limit: { type: 'integer', minimum: 1, maximum: 30 },
+        refresh: { type: 'boolean' },
+      },
+    },
+    run: async ({ rule_id, limit, refresh }) => {
+      const warning = await dailySync(refresh);
+      const all = allMistakes().filter((m) => !rule_id || m.r === rule_id);
+      const reviews = correctionGroups(all).slice(
+        0,
+        Math.min(30, Math.max(1, Number(limit) || 10)),
+      );
+      const recent = all.filter((m) => isMistake(m) && m.t >= Date.now() - 30 * 86400000);
+      const counts = new Map();
+      for (const m of recent) counts.set(m.r, (counts.get(m.r) || 0) + 1);
+      return {
+        ...(warning ? { warning } : {}),
+        connected: !!auth,
+        waiting_for_sync: data.pending.length,
+        recurring_30d: [...counts]
+          .filter(([, n]) => n >= 2)
+          .sort((a, b) => b[1] - a[1])
+          .map(([id, count]) => ({ rule_id: id, title: RULE.get(id)?.title, count })),
+        reviews: reviews.map(({ id, t, entries }) => ({
+          id,
+          date: new Date(t).toISOString(),
+          edits: entries.map((m) => ({
+            rule_id: m.r,
+            kind: m.k || 'mistake',
+            label: m.label,
+            example: !!m.example,
+            wrong: m.w,
+            correct: m.c,
+            note: m.n,
+            quiz: m.quiz,
+            pending: !m.at,
+            practice: data.state?.corrections?.[m.id] ?? null,
+          })),
+        })),
+      };
+    },
+  },
+  {
+    name: 'mark_known',
+    description:
+      'Only on explicit request with evidence. Seed one demonstrated rule for a seven-day review without awarding XP or clearing existing mistakes. Publish with sync.',
+    inputSchema: {
+      type: 'object',
+      properties: { rule_id: ruleId, reason: passage },
+      required: ['rule_id', 'reason'],
+    },
+    run: async ({ rule_id, reason }) => {
+      if (
+        !RULE.has(rule_id) ||
+        !index.byRule.get(rule_id)?.length ||
+        typeof reason !== 'string' ||
+        !reason.trim()
+      )
+        throw new Error('A practice rule and evidence are required.');
+      const warning = await dailySync();
+      if (ruleStatus(rule_id).shaky)
+        throw new Error('This rule still needs review. Complete its practice first.');
+      addEvent({ k: 'known', r: rule_id, ...(NO_TEXT ? {} : { n: cleanText(reason) }) });
+      saveData(data);
+      return {
+        ...(warning ? { warning } : {}),
+        rule: ruleStatus(rule_id),
+        waiting_for_sync: data.pending.length,
+      };
+    },
+  },
+  {
     name: 'log_mistakes',
     description:
       "Record English mistakes the user made in their own messages, each attributed to one rule. Stored locally and uploaded to the app at the next sync, where repeated mistakes mark the rule as shaky and force retraining. Returns each rule's status so you can tell the user when a rule has become shaky.",
@@ -417,7 +700,10 @@ const TOOLS = [
             type: 'object',
             properties: {
               rule_id: { type: 'string', description: 'id from list_rules' },
-              wrong: { type: 'string', description: 'what the user wrote (the sentence or clause)' },
+              wrong: {
+                type: 'string',
+                description: 'what the user wrote (the sentence or clause)',
+              },
               correct: { type: 'string', description: 'the corrected version' },
               note: { type: 'string', description: 'one short line on why' },
             },
@@ -428,6 +714,8 @@ const TOOLS = [
       required: ['mistakes'],
     },
     run: async ({ mistakes }) => {
+      if (AUTO_EXAMPLES)
+        throw new Error('Use log_corrections with fresh illustrations in automatic mode.');
       const warn = await dailySync();
       const logged = new Set();
       const unknown = [];
@@ -461,7 +749,8 @@ const TOOLS = [
     },
     run: async ({ rule_id, count }) => {
       await dailySync();
-      if (rule_id && !RULE.has(rule_id)) return { error: 'Unknown rule_id. Use ids from list_rules.' };
+      if (rule_id && !RULE.has(rule_id))
+        return { error: 'Unknown rule_id. Use ids from list_rules.' };
       const list = drills(rule_id, Math.min(10, Math.max(1, Number(count) || 5)));
       if (!list.length) return { note: 'No ready-made exercises for this rule; write your own.' };
       const round = ++rounds;
@@ -510,13 +799,23 @@ const TOOLS = [
           }
         }
       }
-      if (!correct) addMistake(rule_id, user_answer, expected, undefined, 'drill', counted ? item_id : null);
+      if (!correct)
+        addMistake(rule_id, user_answer, expected, undefined, 'drill', counted ? item_id : null);
       saveData(data);
       return {
         ...ruleStatus(rule_id),
         counted_in_app: counted,
-        ...(counted ? {} : { note: 'Not counted as app practice: pass the item_id of an exercise from get_drills, once.' }),
-        ...(sessionDone ? { session_complete: 'This round counts as a training session in the app after the next sync.' } : {}),
+        ...(counted
+          ? {}
+          : {
+              note: 'Not counted as app practice: pass the item_id of an exercise from get_drills, once.',
+            }),
+        ...(sessionDone
+          ? {
+              session_complete:
+                'This round counts as a training session in the app after the next sync.',
+            }
+          : {}),
         waiting_for_sync: data.pending.length,
       };
     },
@@ -524,7 +823,7 @@ const TOOLS = [
   {
     name: 'flag_shaky',
     description:
-      "Mark rules as shaky because the user clearly does not command them, even if the app shows them as learned. The app then yellows the rule on the tree, takes its level out of full bloom and makes the user retrain it until they answer its exercises correctly on three different days. Use for a real, repeated weakness you can explain; for a single slip use log_mistakes.",
+      'Mark rules as shaky because the user clearly does not command them, even if the app shows them as learned. The app then yellows the rule on the tree, takes its level out of full bloom and makes the user retrain it until they answer its exercises correctly on three different days. Use for a real, repeated weakness you can explain; for a single slip use log_mistakes.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -557,10 +856,10 @@ const TOOLS = [
   {
     name: 'sync',
     description:
-      'Sync with the app now: download the latest practice progress and upload mistakes logged here. Happens automatically on the first use each day; call this only when the user asks.',
+      'Publish pending corrections and practice to the app and refresh progress. Only on request. For read-only refresh use get_progress with refresh=true.',
     inputSchema: { type: 'object', properties: {} },
     run: async () => {
-      const r = await sync();
+      const r = await sync(true);
       return { synced: true, uploaded_entries: r.uploaded, ...progress() };
     },
   },
@@ -574,13 +873,19 @@ const TOOLS = [
     },
     run: async ({ disconnect }) => {
       if (disconnect) {
+        pendingLogin?.cancel();
+        pendingLogin = null;
+        issued.clear();
+        roundStats.clear();
         clearLocal();
         auth = null;
         data = loadData(null);
         return { connected: false, note: `Signed out; local files in ${HOME} deleted.` };
       }
-      const login = startLogin();
+      // Reuse a result when the learner authorises after the first tool call times out.
+      const login = pendingLogin ?? startLogin();
       const url = await login.url;
+      pendingLogin = login;
       const result = await Promise.race([
         login.done,
         new Promise((resolve) => setTimeout(() => resolve('waiting'), 45_000)),
@@ -591,7 +896,10 @@ const TOOLS = [
           note: 'Waiting for the user to click Allow in the browser. If the page did not open, give them this link. Then call connect again.',
           url,
         };
+      pendingLogin = null;
       if (!result) return { connected: false, note: 'Timed out. Call connect again.' };
+      issued.clear();
+      roundStats.clear();
       auth = result;
       saveAuth(auth);
       data = loadData(auth.uid);
@@ -609,7 +917,7 @@ const TOOLS = [
 // MCP over stdio (JSON-RPC 2.0, one message per line)
 // ---------------------------------------------------------------------------
 
-const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 function send(msg) {
   process.stdout.write(`${JSON.stringify(msg)}\n`);
@@ -635,7 +943,11 @@ async function handle(msg) {
     } else if (method === 'tools/call') {
       const tool = TOOLS.find((t) => t.name === params?.name);
       if (!tool) {
-        send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown tool: ${params?.name}` } });
+        send({
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32602, message: `Unknown tool: ${params?.name}` },
+        });
         return;
       }
       try {

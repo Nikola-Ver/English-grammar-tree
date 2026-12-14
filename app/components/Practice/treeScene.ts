@@ -1,14 +1,13 @@
 /**
- * Draws the painted grammar tree on a canvas.
- *
- * The artwork (public/tree) is a bare tree cut into a trunk and six limbs, four meadows for the
- * time of day, and sprites for leaves, blossom and fruit. Every rule owns a few twig points; what
- * is drawn on them follows the rule's mastery, so the foliage is the learner's progress.
- *
- * Leaves are painted once per change into two layers per limb (behind and in front of the wood);
- * a frame only composes those layers, so the wind costs almost nothing.
+ * The backlit oak and the ground share one perspective and four time-of-day exposures.
+ * Every rule reveals more foliage at its own twigs, with matching light and perspective.
  */
-import type { TreeLayout, TreePoint } from '../../practice/treeLayout';
+import {
+  TREE_X as OFF_X,
+  TREE_Y as OFF_Y,
+  TREE_SCALE as SCALE,
+  type TreeLayout,
+} from '../../practice/treeLayout';
 import { TREE_H, TREE_LIMBS, TREE_SPRITES, TREE_W } from '../../practice/treeMap';
 
 export interface RuleLook {
@@ -20,22 +19,16 @@ export interface RuleLook {
   shaky: boolean;
 }
 
-export interface LevelSign {
-  name: string;
-  done: number;
-  total: number;
-  crowned: boolean;
-}
-
 export interface TreeAssets {
-  meadows: HTMLImageElement[];
-  trunk: HTMLImageElement;
-  limbs: HTMLImageElement[];
+  scenes: HTMLImageElement[];
+  canopies: HTMLImageElement[];
   sprites: Record<string, HTMLImageElement>;
 }
 
 export interface TreeScene {
-  setState: (looks: RuleLook[], signs: LevelSign[]) => void;
+  setState: (looks: RuleLook[]) => void;
+  setLight: (hour: number | null) => void;
+  setFocus: (limb: number) => void;
   setSelected: (rule: number) => void;
   setHover: (rule: number) => void;
   /** rule under a pointer position, or -1 */
@@ -47,55 +40,28 @@ export interface TreeScene {
 const PHASES = ['night', 'sunrise', 'day', 'sunset'];
 /** hour at which each phase starts fading into the next one */
 const PHASE_ENDS = [5, 9, 17, 21];
-/** colour laid over the tree in each phase: r, g, b, strength */
-const TINTS = [
-  [18, 28, 84, 0.5],
-  [255, 170, 190, 0.1],
-  [255, 255, 255, 0],
-  [255, 140, 60, 0.15],
-];
 const SPRITE_NAMES = Object.keys(TREE_SPRITES);
 const TAU = Math.PI * 2;
-
-/** the tree is drawn smaller than the meadow and stands on its stones */
-const SCALE = 0.86;
-const OFF_X = 724 - 700 * SCALE;
-const OFF_Y = 962 - 1050 * SCALE;
-const LAYER_PAD = 130;
-const SIGN_AT = [
-  [185, 790],
-  [1280, 790],
-  [150, 372],
-  [1335, 350],
-  [300, 150],
-  [1135, 140],
-];
-/** back to front, so the lower limbs overlap the upper ones */
-const DRAW_ORDER = [4, 5, 2, 3, 0, 1];
-const GRASS_Y = 936;
-const GRASS_H = 74;
 
 let assetsPromise: Promise<TreeAssets> | null = null;
 
 export function loadTreeAssets(): Promise<TreeAssets> {
   if (assetsPromise) return assetsPromise;
   const base = `${import.meta.env.BASE_URL}tree/`;
-  const load = (name: string) =>
+  const load = (name: string, format = 'webp') =>
     new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => reject(new Error(`tree image missing: ${name}`));
-      img.src = `${base}${name}.webp`;
+      img.src = `${base}${name}.${format}`;
     });
   assetsPromise = Promise.all([
-    Promise.all(PHASES.map((p) => load(`meadow-${p}`))),
-    load('trunk'),
-    Promise.all(TREE_LIMBS.map((_, l) => load(`limb${l}`))),
+    Promise.all(PHASES.map((p) => load(`oak-${p}`, 'jpg'))),
+    Promise.all(PHASES.map((p) => load(`canopy-${p}`, 'jpg'))),
     Promise.all(SPRITE_NAMES.map((n) => load(`spr_${n}`))),
-  ]).then(([meadows, trunk, limbs, sprites]) => ({
-    meadows,
-    trunk,
-    limbs,
+  ]).then(([scenes, canopies, sprites]) => ({
+    canopies,
+    scenes,
     sprites: Object.fromEntries(SPRITE_NAMES.map((n, i) => [n, sprites[i]])),
   }));
   assetsPromise.catch(() => {
@@ -133,87 +99,20 @@ export function phaseWeights(hour: number): number[] {
   return w;
 }
 
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.quadraticCurveTo(x, y, x, y + r);
-  ctx.quadraticCurveTo(x, y, x - r, y);
-  ctx.quadraticCurveTo(x, y, x, y - r);
-  ctx.fill();
-}
-
-function drawSign(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  sign: LevelSign,
-  gold: boolean,
-) {
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(1.9, 1.9);
-  ctx.lineJoin = 'round';
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath();
-  ctx.roundRect(-25, -20, 52, 47, 7);
-  ctx.fill();
-  ctx.fillStyle = '#6b4420';
-  ctx.strokeStyle = '#3d240e';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(-23, -2, 46, 25, 6);
-  ctx.fill();
-  ctx.stroke();
-  const g = ctx.createLinearGradient(0, -23, 0, 3);
-  g.addColorStop(0, gold ? '#fff6c0' : '#f3e3b6');
-  g.addColorStop(1, gold ? '#f2c044' : '#d2ab6c');
-  ctx.fillStyle = g;
-  ctx.strokeStyle = '#8a5a22';
-  ctx.lineWidth = 1.7;
-  ctx.beginPath();
-  ctx.roundRect(-27, -23, 54, 27, 7);
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(-21, -19.5);
-  ctx.lineTo(21, -19.5);
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#6a3f14';
-  ctx.font = "700 18px Georgia, 'Times New Roman', serif";
-  ctx.fillText(sign.name, 0, -9);
-  ctx.fillStyle = '#fff3d6';
-  ctx.font = '700 12.5px Outfit, system-ui, sans-serif';
-  ctx.fillText(`${sign.done}/${sign.total}`, 0, 11.5);
-  if (sign.crowned) {
-    ctx.font = '15px serif';
-    ctx.fillText('👑', 0, -31);
-  }
-  if (gold) {
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,244,180,0.95)';
-    sparkle(ctx, 24, -22, 8);
-    sparkle(ctx, -25, -16, 4);
-  }
-  ctx.restore();
-}
-
-interface Layer {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  x: number;
-  y: number;
-}
-
-interface Effect {
-  kind: 'ring' | 'spark';
-  x: number;
-  y: number;
-  r: number;
+/** Soft light textures are painted once. No blur filters on the animation path. */
+function makeLight(core: string, halo: string) {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 96;
+  const c = sprite.getContext('2d') as CanvasRenderingContext2D;
+  const glow = c.createRadialGradient(48, 48, 0, 48, 48, 48);
+  glow.addColorStop(0, core);
+  glow.addColorStop(0.095, core);
+  glow.addColorStop(0.18, `${halo}bb`);
+  glow.addColorStop(0.45, `${halo}48`);
+  glow.addColorStop(1, `${halo}00`);
+  c.fillStyle = glow;
+  c.fillRect(0, 0, 96, 96);
+  return sprite;
 }
 
 interface Particle {
@@ -231,7 +130,7 @@ export function createTreeScene(
   canvas: HTMLCanvasElement,
   assets: TreeAssets,
   layout: TreeLayout,
-  options: { reduceMotion: boolean; titleOf: (rule: number) => string },
+  options: { reduceMotion: boolean },
 ): TreeScene {
   canvas.width = TREE_W;
   canvas.height = TREE_H;
@@ -243,34 +142,12 @@ export function createTreeScene(
     return { canvas: c, ctx: c.getContext('2d') as CanvasRenderingContext2D };
   };
   const tree = make(TREE_W, TREE_H);
-  const layer = (l: number): Layer => {
-    const limb = TREE_LIMBS[l];
-    return {
-      ...make(limb.w + LAYER_PAD * 2, limb.h + LAYER_PAD * 2),
-      x: limb.x - LAYER_PAD,
-      y: limb.y - LAYER_PAD,
-    };
-  };
-  const under = TREE_LIMBS.map((_, l) => layer(l));
-  const over = TREE_LIMBS.map((_, l) => layer(l));
-  const effects: Effect[][] = TREE_LIMBS.map(() => []);
-  const full: boolean[] = TREE_LIMBS.map(() => false);
-
-  // the grass in front of the roots, so the tree stands in the meadow instead of on it
-  const grasses = assets.meadows.map((meadow) => {
-    const g = make(TREE_W, GRASS_H);
-    const k = meadow.height / TREE_H;
-    g.ctx.drawImage(meadow, 0, GRASS_Y * k, meadow.width, GRASS_H * k, 0, 0, TREE_W, GRASS_H);
-    g.ctx.globalCompositeOperation = 'destination-in';
-    const fade = g.ctx.createLinearGradient(0, 0, 0, GRASS_H);
-    fade.addColorStop(0, 'rgba(0,0,0,0)');
-    fade.addColorStop(0.3, 'rgba(0,0,0,0.25)');
-    fade.addColorStop(0.62, 'rgba(0,0,0,1)');
-    g.ctx.fillStyle = fade;
-    g.ctx.fillRect(0, 0, TREE_W, GRASS_H);
-    return g.canvas;
-  });
-
+  const growth = make(TREE_W, TREE_H);
+  const canopy = make(TREE_W, TREE_H);
+  const tips = layout.points.filter((p) => p.tip || p.first);
+  const markersAt = tips.filter((p) => p.first);
+  let exposure = '';
+  let growthChanged = true;
   const paths = layout.outlines.map((loops) => {
     const path = new Path2D();
     for (const p of loops) {
@@ -283,28 +160,20 @@ export function createTreeScene(
   const limbOfRule: number[] = [];
   for (const p of layout.points) if (p.rule >= 0) limbOfRule[p.rule] = p.limb;
 
-  // per-point variety, fixed so the foliage never reshuffles
-  const variety = new Map<
-    TreePoint,
-    { v: number; flip: boolean; k: number; j: number; u: number }
-  >();
-  for (const p of layout.points) {
-    const r = rng(p.seed);
-    variety.set(p, {
-      v: (r() * 4) | 0,
-      flip: r() < 0.5,
-      k: 0.86 + r() * 0.3,
-      j: r() - 0.5,
-      u: r(),
-    });
-  }
-  const drawOrder = layout.byLimb.map((list) =>
-    [...list].sort((a, b) => (variety.get(a)?.u ?? 0) - (variety.get(b)?.u ?? 0)),
-  );
-
   let looks: RuleLook[] = [];
-  let signs: LevelSign[] = [];
+  const lantern = makeLight('#fffad0', '#ffb844');
+  const moonlight = makeLight('#edfffe', '#67e3e3');
+  const random = rng(33);
+  const motes = Array.from({ length: 36 }, () => ({
+    x: random() * TREE_W,
+    y: TREE_H * (0.53 + random() * 0.46),
+    phase: random() * TAU,
+    radius: 9 + random() * 19,
+    speed: 0.35 + random() * 0.66,
+  }));
+  let hour: number | null = null;
   let selected = -1;
+  let focus = -1;
   let hover = -1;
   let running = false;
   let frameId = 0;
@@ -313,107 +182,107 @@ export function createTreeScene(
   let nextLeaf = 0;
   let dirty = true;
   let destroyed = false;
-  const shakeAt = TREE_LIMBS.map(() => -9);
-  const angles = TREE_LIMBS.map(() => 0);
   const particles: Particle[] = [];
 
-  function stamp(
-    target: Layer,
-    name: string,
-    p: TreePoint,
-    direction: number,
-    size: number,
-    flip: boolean,
-  ) {
-    const m = TREE_SPRITES[name];
-    const c = target.ctx;
-    c.save();
-    c.translate(p.x - target.x, p.y - target.y);
-    c.rotate(flip ? direction - (Math.PI - m[4]) : direction - m[4]);
-    c.scale(flip ? -size : size, size);
-    c.drawImage(assets.sprites[name], -m[2], -m[3]);
-    c.restore();
+  // Paint several lobes around each stem. Their union reveals a single continuous
+  // canopy, so two neighbouring sprays share the same shadows and foreground twigs.
+  function grow(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+    const gradient = c.createRadialGradient(x, y, r * 0.56, x, y, r);
+    gradient.addColorStop(0, '#fff');
+    gradient.addColorStop(1, '#fff0');
+    c.fillStyle = gradient;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
-  function paintLimb(l: number) {
-    const limb = TREE_LIMBS[l];
-    const back = under[l];
-    const front = over[l];
-    back.ctx.clearRect(0, 0, back.canvas.width, back.canvas.height);
-    front.ctx.clearRect(0, 0, front.canvas.width, front.canvas.height);
-    const list = drawOrder[l];
-    const rules = new Set(list.map((p) => p.rule).filter((r) => r >= 0));
-    full[l] =
-      rules.size > 0 &&
-      [...rules].every(
-        (r) => (looks[r]?.stage ?? 0) >= 3 && !looks[r]?.wilting && !looks[r]?.shaky,
-      );
-    const fx: Effect[] = [];
-    const fruit: (() => void)[] = [];
-    for (const p of list) {
+  function paintGrowth() {
+    const c = growth.ctx;
+    c.clearRect(0, 0, TREE_W, TREE_H);
+    for (const p of tips) {
       const look = looks[p.rule];
-      const q = variety.get(p);
-      if (!look || !q) continue;
-      const s = look.stage;
-      if (look.shaky) {
-        if (p.tip || q.u < 0.55)
-          stamp(front, 'wilt', p, Math.PI / 2 + q.j * 0.9, 0.5 * q.k, q.flip);
-        if (p.first) fx.push({ kind: 'ring', x: p.x, y: p.y + 22, r: 34 });
-        continue;
-      }
-      if (s <= 0) {
-        if (p.tip || p.first) stamp(front, 'bud', p, p.a, 0.6 * q.k, q.flip);
-        continue;
-      }
-      if (s === 1) {
-        if (p.tip || p.first) stamp(front, `y${q.v}`, p, p.a, 0.5 * q.k, q.flip);
-        else if (q.u < 0.3) stamp(front, `y${q.v}`, p, p.a, 0.36 * q.k, q.flip);
-        continue;
-      }
-      const big = s >= 3;
-      const yellow = look.wilting && p.tip;
-      if (p.tip || big || q.u < 0.55) {
-        stamp(back, `d${q.v}`, p, p.a + (q.flip ? 0.55 : -0.55), (big ? 0.74 : 0.56) * q.k, q.flip);
-        if (yellow) stamp(front, 'wilt', p, Math.PI / 2 + q.j * 0.9, 0.5 * q.k, q.flip);
-        else stamp(front, `g${q.v}`, p, p.a, (big ? 0.62 : 0.48) * q.k, q.flip);
-        if (big && !yellow && (p.tip || q.u < 0.5)) {
-          stamp(front, `g${(q.v + 1) % 4}`, p, p.a + (q.flip ? -1 : 1) * 0.95, 0.52 * q.k, q.flip);
-        }
-      }
-      if (big && !yellow) {
-        if (p.first && s === 3) fruit.push(() => stamp(front, 'blossom', p, p.a, 0.46, q.flip));
-        else if (p.first) fruit.push(() => stamp(front, 'apple', p, Math.PI / 2, 0.3, false));
-        else if (q.u < (full[l] ? 0.34 : 0.1)) {
-          fruit.push(() => stamp(front, 'blossom', p, p.a + q.j, 0.36 * q.k, q.flip));
-        }
-      }
-      if (full[l] && q.u > 0.86) {
-        fx.push({ kind: 'spark', x: p.x + q.j * 40, y: p.y - 20, r: 9 + q.k * 8 });
+      if (!look) continue;
+      const stage = look.shaky ? 1 : look.stage;
+      if (stage < 1) continue;
+      const random = rng(p.seed);
+      const r = [0, 24, 39, 54, 64][stage] * (0.92 + random() * 0.16);
+      const dx = Math.cos(p.a);
+      const dy = Math.sin(p.a);
+      const x = p.x + 22 * dx;
+      const y = p.y + 22 * dy;
+      c.globalAlpha = focus >= 0 && p.limb !== focus ? 0.1 : 1;
+      grow(c, x - 10 * dx, y - 10 * dy, r);
+      grow(c, x - 23 * dx, y - 23 * dy, r * 0.75);
+      for (let j = -1; j <= 1; j++) {
+        const a = p.a + j * 1.32 + (random() - 0.5) * 0.7;
+        const d = r * (0.32 + random() * 0.33);
+        grow(c, x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.45 + random() * 0.33));
       }
     }
-    back.ctx.drawImage(assets.limbs[l], limb.x - back.x, limb.y - back.y);
-    for (const draw of fruit) draw();
-    effects[l] = fx;
+    c.globalAlpha = 1;
   }
 
-  function limbAngle(l: number, t: number) {
-    if (options.reduceMotion) return 0;
-    const wind =
-      (Math.sin(t * 0.9 + l * 1.7) + 0.5 * Math.sin(t * 2.3 + l * 0.9)) *
-      (0.6 + 0.4 * Math.sin(t * 0.23)) *
-      0.0045;
-    const dt = t - shakeAt[l];
-    return wind + (dt < 3 ? Math.sin(dt * 11) * Math.exp(-dt * 2.4) * 0.02 : 0);
+  function drawExposure(
+    c: CanvasRenderingContext2D,
+    images: HTMLImageElement[],
+    weights: number[],
+  ) {
+    let first = true;
+    for (let i = 0; i < images.length; i++) {
+      if (!weights[i]) continue;
+      c.globalAlpha = first ? 1 : weights[i];
+      c.drawImage(images[i], 0, 0, TREE_W, TREE_H);
+      first = false;
+    }
+    c.globalAlpha = 1;
   }
 
-  function withLimb(c: CanvasRenderingContext2D, l: number, draw: () => void) {
-    const limb = TREE_LIMBS[l];
+  // This layer stays registered to the photographed branches, even in a close-up.
+  // Cache the result across frames. Only particles and pointer feedback animate.
+  function paintTree(weights: number[]) {
+    const c = canopy.ctx;
+    drawExposure(tree.ctx, assets.scenes, weights);
+    drawExposure(c, assets.canopies, weights);
     c.save();
-    c.translate(limb.px, limb.py);
-    c.rotate(angles[l]);
-    c.translate(-limb.px, -limb.py);
-    draw();
+    c.globalCompositeOperation = 'color';
+    for (const p of tips) {
+      const look = looks[p.rule];
+      if (!look?.shaky && !look?.wilting) continue;
+      const x = p.x + 22 * Math.cos(p.a);
+      const y = p.y + 22 * Math.sin(p.a);
+      const r = look.shaky ? 35 : 25;
+      const tint = c.createRadialGradient(x, y, r * 0.24, x, y, r);
+      tint.addColorStop(0, look.shaky ? '#f69a27' : '#f3c141');
+      tint.addColorStop(1, '#efae2400');
+      c.fillStyle = tint;
+      c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(growth.canvas, 0, 0);
     c.restore();
+    tree.ctx.drawImage(canopy.canvas, 0, 0);
+
+    // Keep the learning milestones, at the scale of the surrounding foliage.
+    const markers = tree.ctx;
+    markers.save();
+    markers.shadowColor = 'rgba(27, 16, 5, 0.55)';
+    markers.shadowBlur = 3;
+    markers.shadowOffsetY = 2;
+    for (const p of markersAt) {
+      const look = looks[p.rule];
+      if (!look || look.shaky || look.wilting || look.stage < 3) continue;
+      const blossom = look.stage === 3;
+      const name = blossom ? 'blossom' : 'apple';
+      const [, , x, y, axis] = TREE_SPRITES[name];
+      const size = (blossom ? 0.162 : 0.119) * (0.83 + rng(p.seed)() * 0.34);
+      markers.save();
+      markers.globalAlpha =
+        (focus >= 0 && p.limb !== focus ? 0.2 : 1) * (0.97 - 0.44 * weights[0] - 0.12 * weights[3]);
+      markers.translate(p.x + 17 * Math.cos(p.a), p.y + 17 * Math.sin(p.a));
+      markers.rotate((blossom ? p.a : Math.PI / 2) - axis);
+      markers.scale(size, size);
+      markers.drawImage(assets.sprites[name], -x, -y);
+      markers.restore();
+    }
+    markers.restore();
   }
 
   function dropLeaves(l: number, n: number) {
@@ -433,7 +302,7 @@ export function createTreeScene(
           : (look?.stage ?? 0) >= 3 && Math.random() < 0.5
             ? '#ffdbe6'
             : ['#6f9a2e', '#8fb23a', '#55852a'][(Math.random() * 3) | 0],
-        ground: 1030 + Math.random() * 90,
+        ground: 870 + Math.random() * 150,
         rest: 0,
       });
     }
@@ -452,123 +321,69 @@ export function createTreeScene(
   function highlight(rule: number, chosen: boolean) {
     const path = paths[rule];
     if (!path) return;
-    ctx.fillStyle = chosen ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.26)';
+    ctx.fillStyle = chosen ? 'rgba(255,223,135,0.22)' : 'rgba(255,255,255,0.18)';
     ctx.fill(path);
-    outline(path, 4.5, chosen ? '#ffe27a' : '#ffffff');
+    outline(path, 3.2, chosen ? '#ffeb97' : '#ffffff');
   }
 
-  function nameTag(rule: number) {
-    const at = layout.tagAt[rule];
-    const text = options.titleOf(rule);
-    if (!at || !text) return;
+  function lights(t: number, night: number) {
     ctx.save();
-    ctx.font = '600 26px Outfit, system-ui, sans-serif';
-    const w = Math.min(ctx.measureText(text).width + 28, (TREE_W - 40) / SCALE);
-    const left = (20 - OFF_X) / SCALE + w / 2;
-    const right = (TREE_W - 20 - OFF_X) / SCALE - w / 2;
-    const x = Math.max(left, Math.min(right, at[0]));
-    const y = Math.max((30 - OFF_Y) / SCALE, at[1] - 30);
-    ctx.fillStyle = 'rgba(20,24,20,0.88)';
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 22, w, 44, 10);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y + 1, w - 20);
+    ctx.globalCompositeOperation = 'screen';
+    for (const p of motes) {
+      const phase = t * p.speed + p.phase;
+      const x = p.x + Math.sin(phase) * 22;
+      const y = p.y + Math.cos(phase * 0.66) * 15;
+      ctx.globalAlpha = (0.05 + 0.68 * night) * (0.55 + 0.45 * Math.sin(phase * 1.6));
+      ctx.drawImage(
+        p.phase > 4 ? moonlight : lantern,
+        x - p.radius,
+        y - p.radius,
+        p.radius * 2,
+        p.radius * 2,
+      );
+    }
     ctx.restore();
   }
 
   function render(t: number, dt: number) {
     const now = new Date();
-    const w = phaseWeights(now.getHours() + now.getMinutes() / 60);
-    const blend = (images: CanvasImageSource[], y: number) => {
-      let first = true;
-      for (let i = 0; i < 4; i++) {
-        if (w[i] <= 0) continue;
-        ctx.globalAlpha = first ? 1 : w[i];
-        ctx.drawImage(images[i], 0, y, TREE_W, y === 0 ? TREE_H : GRASS_H);
-        first = false;
-      }
-      ctx.globalAlpha = 1;
-    };
+    const w = phaseWeights(hour ?? now.getHours() + now.getMinutes() / 60);
+    if (options.reduceMotion) t = 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    blend(assets.meadows, 0);
-
-    // shadow on the grass, deeper as the crown fills in and fainter at night
-    ctx.setTransform(SCALE, 0, 0, SCALE, OFF_X, OFF_Y);
-    let leafy = 0;
-    for (const look of looks) if (look.stage >= 2) leafy++;
-    const shade = (0.3 + (looks.length ? leafy / looks.length : 0) * 0.22) * (1 - 0.5 * w[0]);
-    const shadow = ctx.createRadialGradient(700, 1050, 40, 700, 1050, 560);
-    shadow.addColorStop(0, `rgba(20,50,10,${shade})`);
-    shadow.addColorStop(1, 'rgba(20,50,10,0)');
-    ctx.save();
-    ctx.translate(700, 1050);
-    ctx.scale(1, 0.13);
-    ctx.translate(-700, -1050);
-    ctx.fillStyle = shadow;
-    ctx.fillRect(100, 400, 1200, 1300);
-    ctx.restore();
-
-    for (let l = 0; l < angles.length; l++) angles[l] = limbAngle(l, t);
-    const tc = tree.ctx;
-    tc.setTransform(1, 0, 0, 1, 0, 0);
-    tc.clearRect(0, 0, TREE_W, TREE_H);
-    tc.setTransform(SCALE, 0, 0, SCALE, OFF_X, OFF_Y);
-    for (const l of DRAW_ORDER)
-      withLimb(tc, l, () => tc.drawImage(under[l].canvas, under[l].x, under[l].y));
-    tc.drawImage(assets.trunk, 0, 0);
-    for (const l of DRAW_ORDER)
-      withLimb(tc, l, () => tc.drawImage(over[l].canvas, over[l].x, over[l].y));
-    let ta = 0;
-    let tr = 0;
-    let tg = 0;
-    let tb = 0;
-    for (let i = 0; i < 4; i++) {
-      const k = w[i] * TINTS[i][3];
-      ta += k;
-      tr += TINTS[i][0] * k;
-      tg += TINTS[i][1] * k;
-      tb += TINTS[i][2] * k;
+    const light = w.join(',');
+    if (growthChanged || light !== exposure) {
+      if (growthChanged) paintGrowth();
+      paintTree(w);
+      exposure = light;
+      growthChanged = false;
     }
-    if (ta > 0.003) {
-      tc.setTransform(1, 0, 0, 1, 0, 0);
-      tc.globalCompositeOperation = 'source-atop';
-      tc.fillStyle = `rgba(${Math.round(tr / ta)},${Math.round(tg / ta)},${Math.round(tb / ta)},${ta.toFixed(3)})`;
-      tc.fillRect(0, 0, TREE_W, TREE_H);
-      tc.globalCompositeOperation = 'source-over';
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(tree.canvas, 0, 0);
-    blend(grasses, GRASS_Y);
 
     ctx.setTransform(SCALE, 0, 0, SCALE, OFF_X, OFF_Y);
-    for (const l of DRAW_ORDER) {
-      withLimb(ctx, l, () => {
-        if (hover >= 0 && hover !== selected && limbOfRule[hover] === l) highlight(hover, false);
-        if (selected >= 0 && limbOfRule[selected] === l) highlight(selected, true);
-        for (const fx of effects[l]) {
-          if (fx.kind === 'ring') {
-            ctx.strokeStyle = '#ff3b30';
-            ctx.lineWidth = 3.5;
-            ctx.setLineDash([9, 7]);
-            ctx.beginPath();
-            ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
-            ctx.stroke();
-            ctx.setLineDash([]);
-          } else {
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = `rgba(255,240,170,${0.55 + 0.4 * Math.sin(t * 3 + fx.x)})`;
-            sparkle(ctx, fx.x, fx.y, fx.r);
-            ctx.restore();
-          }
-        }
-        if (signs[l]) drawSign(ctx, SIGN_AT[l][0], SIGN_AT[l][1], signs[l], full[l]);
-      });
+    if (hover >= 0 && hover !== selected) highlight(hover, false);
+    if (selected >= 0) highlight(selected, true);
+    for (const p of markersAt) {
+      if (focus >= 0 && p.limb !== focus) continue;
+      const look = looks[p.rule];
+      if (!look) continue;
+      const x = p.x + 22 * Math.cos(p.a);
+      const y = p.y + 22 * Math.sin(p.a);
+      if (look.shaky) {
+        ctx.strokeStyle = '#ffc669';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([9, 7]);
+        ctx.beginPath();
+        ctx.arc(x, y, 29, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (look.stage === 0 && (focus >= 0 || w[0] > 0)) {
+        const r = 16 + 6 * w[0];
+        ctx.globalAlpha = (focus >= 0 ? 0.81 : 0.38 * w[0]) * (0.78 + 0.22 * Math.sin(t * 1.5 + x));
+        ctx.drawImage(lantern, x - r, y - r, 2 * r, 2 * r);
+        ctx.globalAlpha = 1;
+      }
     }
-    if (hover >= 0) nameTag(hover);
+    lights(t, w[0]);
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -594,7 +409,7 @@ export function createTreeScene(
   function frame(ms: number) {
     frameId = 0;
     if (destroyed || !running) return;
-    // ~30 frames a second is plenty for a slow sway, and still: only when something changed
+    // ~30 frames a second is plenty for drifting leaves, and still: only when something changed
     if (ms - lastDraw >= 30 && (!options.reduceMotion || dirty)) {
       const t = ms / 1000;
       const dt = Math.min(0.1, t - last || 0);
@@ -607,7 +422,7 @@ export function createTreeScene(
       }
       render(t, dt);
     }
-    frameId = requestAnimationFrame(frame);
+    if (!options.reduceMotion || dirty) frameId = requestAnimationFrame(frame);
   }
 
   function wake() {
@@ -616,7 +431,17 @@ export function createTreeScene(
   }
 
   return {
-    setState(nextLooks, nextSigns) {
+    setLight(value) {
+      hour = value;
+      wake();
+    },
+    setFocus(value) {
+      if (focus === value) return;
+      focus = value;
+      growthChanged = true;
+      wake();
+    },
+    setState(nextLooks) {
       const changed = TREE_LIMBS.map((_, l) =>
         layout.byLimb[l].some((p) => {
           const a = looks[p.rule];
@@ -629,12 +454,11 @@ export function createTreeScene(
       );
       const firstPaint = looks.length === 0;
       looks = nextLooks;
-      signs = nextSigns;
+
       changed.forEach((yes, l) => {
         if (!yes && !firstPaint) return;
-        paintLimb(l);
+        growthChanged = true;
         if (!firstPaint && !options.reduceMotion) {
-          shakeAt[l] = performance.now() / 1000;
           dropLeaves(l, 6);
         }
       });
@@ -643,7 +467,7 @@ export function createTreeScene(
     setSelected(rule) {
       if (rule === selected) return;
       selected = rule;
-      if (rule >= 0 && !options.reduceMotion) shakeAt[limbOfRule[rule]] = performance.now() / 1000;
+      if (rule >= 0 && !options.reduceMotion) dropLeaves(limbOfRule[rule], 2);
       wake();
     },
     setHover(rule) {
@@ -656,7 +480,8 @@ export function createTreeScene(
       if (box.width === 0) return -1;
       const x = ((clientX - box.left) * TREE_W) / box.width;
       const y = ((clientY - box.top) * TREE_H) / box.height;
-      return layout.hit((x - OFF_X) / SCALE, (y - OFF_Y) / SCALE);
+      const rule = layout.hit((x - OFF_X) / SCALE, (y - OFF_Y) / SCALE);
+      return focus < 0 || limbOfRule[rule] === focus ? rule : -1;
     },
     setRunning(on) {
       if (on === running) return;

@@ -39,6 +39,32 @@ const RADIUS = 52;
 /** leaves sit a little beyond the twig point, so the area is centred there */
 const LEAF_OFFSET = 22;
 
+/** Canvas coordinates shared by drawing, hit testing and the optional branch close-up. */
+export const TREE_SCALE = 1;
+export const TREE_X = 0;
+export const TREE_Y = 0;
+
+export function branchView(points: TreePoint[]) {
+  if (!points.length) return { zoom: 1, x: 0, y: 0 };
+  const axis = (values: number[], size: number) => {
+    const start = Math.min(...values),
+      end = Math.max(...values);
+    return { centre: (start + end) / 2, zoom: size / (end - start + 180) };
+  };
+  const x = axis(
+    points.map((p) => TREE_X + p.x * TREE_SCALE),
+    TREE_W,
+  );
+  const y = axis(
+    points.map((p) => TREE_Y + p.y * TREE_SCALE),
+    TREE_H,
+  );
+  const zoom = Math.min(x.zoom, y.zoom, 2.4);
+  const shift = (centre: number, size: number) =>
+    Math.max(1 - zoom, Math.min(0, 0.5 - (zoom * centre) / size)) * 100;
+  return { zoom, x: shift(x.centre, TREE_W), y: shift(y.centre, TREE_H) };
+}
+
 /** Smooth a closed polygon by cutting its corners once (Chaikin). */
 function chaikin(p: number[]): number[] {
   const out: number[] = [];

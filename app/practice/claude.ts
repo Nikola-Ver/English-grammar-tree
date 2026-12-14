@@ -9,6 +9,7 @@
  *
  * Pure module (no browser / Firebase imports): shared by the app, the connector and tests.
  */
+import { type PracticeQuestion, parseQuestion } from './corrections.ts';
 import { dayNumber, type ItemState, inMistakeDeck, review } from './srs.ts';
 
 export interface ClaudeMistake {
@@ -33,7 +34,14 @@ export interface ClaudeMistake {
    * 'ok' = an exercise answered correctly in a Claude drill, 'flag' = Claude marked the rule
    * as shaky, 'session' = a finished round of Claude drills.
    */
-  k?: 'ok' | 'flag' | 'session';
+  k?: 'ok' | 'flag' | 'session' | 'style' | 'known';
+  /** One review contains one or more complete passages, in the order written. */
+  group?: string;
+  /** A purpose-written example of a pattern, never attributed to the learner. */
+  example?: boolean;
+  order?: number;
+  label?: string;
+  quiz?: PracticeQuestion;
   /** the app exercise that was answered (drills) */
   i?: string;
   /** questions and correct answers in a finished round ('session') */
@@ -147,12 +155,28 @@ export function applyClaudeMistakes(
   let claudeAt = mark;
   for (const m of fresh) {
     claudeAt = Math.max(claudeAt, m.at);
+    if (m.k === 'style') continue;
     if (m.k === 'session') {
       sessions.push(m.t);
       continue;
     }
     const ids = itemsOfRule(m.r);
     if (!ids?.length) continue;
+    if (m.k === 'known') {
+      // Start a demonstrated rule at the seven-day interval, without fabricating successful
+      // answers, clearing real lapses, or overwriting newer practice on another device.
+      for (const id of ids.slice(0, SHAKY_ITEMS)) {
+        const prev = items[id];
+        if (prev && (prev.s >= m.t || prev.b >= 3 || inMistakeDeck(prev))) continue;
+        items[id] = {
+          ...(prev ?? { n: 0, c: 0, l: 0, f: 0, fd: 0 }),
+          b: 3,
+          d: dayNumber(m.t) + 7,
+          s: m.t,
+        };
+      }
+      continue;
+    }
     const drilled = m.i && ids.includes(m.i) ? m.i : null;
     if (m.k === 'ok') {
       // a correct answer in a Claude drill moves the exercise forward exactly as in the app
@@ -210,18 +234,30 @@ export function parseClaudeDoc(data: unknown): ClaudeMistake[] {
   const out: ClaudeMistake[] = [];
   for (const [id, v] of Object.entries(m)) {
     if (!v || typeof v.t !== 'number') continue;
-    const k = v.k === 'ok' || v.k === 'flag' || v.k === 'session' ? v.k : undefined;
-    if (typeof v.r !== 'string' && k !== 'session') continue;
+    const k = v.k;
+    if (k !== undefined && !['ok', 'flag', 'session', 'style', 'known'].includes(k)) continue;
+    // Older connectors treat unknown event types as mistakes. Keep non-penalising
+    // events out of their rule field on the wire.
+    const r = k === 'style' || k === 'known' ? ((v as { rule?: string }).rule ?? v.r) : v.r;
+    if (typeof r !== 'string' && k !== 'session') continue;
+    const quiz = parseQuestion(v.quiz);
     out.push({
       id,
-      r: typeof v.r === 'string' ? v.r : '',
-      w: cleanText(v.w),
-      c: cleanText(v.c),
+      r: typeof r === 'string' ? r : '',
+      w: typeof v.w === 'string' ? v.w.slice(0, MAX_TEXT) : '',
+      c: typeof v.c === 'string' ? v.c.slice(0, MAX_TEXT) : '',
+      ...(v.example === true ? { example: true } : {}),
       ...(v.n ? { n: cleanText(v.n) } : {}),
       t: v.t,
       at: typeof v.at === 'number' ? v.at : v.t,
       ...(v.src === 'drill' ? { src: 'drill' as const } : {}),
       ...(k ? { k } : {}),
+      ...(typeof v.group === 'string' && /^[a-z0-9]{1,60}$/i.test(v.group)
+        ? { group: v.group }
+        : {}),
+      ...(typeof v.order === 'number' && Number.isInteger(v.order) ? { order: v.order } : {}),
+      ...(typeof v.label === 'string' ? { label: cleanText(v.label).slice(0, 80) } : {}),
+      ...(quiz ? { quiz } : {}),
       ...(typeof v.i === 'string' ? { i: v.i } : {}),
       ...(typeof v.q === 'number' ? { q: v.q } : {}),
       ...(typeof v.ok === 'number' ? { ok: v.ok } : {}),

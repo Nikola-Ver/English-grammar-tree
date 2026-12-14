@@ -13,6 +13,90 @@ const { weekKey, weekStart, liveStreak, liveWeekXp, pairId, sanitizeName, normal
 
 const item = (s, b = 1) => ({ b, d: 10, n: 1, c: 1, l: 0, f: 0, fd: 0, s });
 
+test('switching accounts isolates practice, pending writes and legacy coaching data', async () => {
+  const { build } = await import('esbuild');
+  const { runInNewContext } = await import('node:vm');
+  const result = await build({
+    entryPoints: ['app/practice/store.ts'], bundle: true, platform: 'node', format: 'cjs', write: false,
+  });
+  const storage = new Map();
+  function openStore() {
+    const mod = {};
+    runInNewContext(result.outputFiles[0].text, {
+      module: mod, setTimeout, clearTimeout, CustomEvent,
+      window: { addEventListener() {}, dispatchEvent() {} },
+      document: { addEventListener() {} },
+      localStorage: {
+        getItem: key => storage.get(key),
+        setItem: (key, value) => storage.set(key, value),
+        removeItem: key => storage.delete(key),
+      },
+    });
+    return mod.exports;
+  }
+  const first = {
+    ...emptyState(), claudeAt: 50, updatedAt: 51, xp: 100,
+    corrections: { private: { correct: false, day: 7 } },
+    shaky: { a1_08: { t: 10, items: ['private'] } },
+  };
+  storage.set('practice_v1', JSON.stringify(first));
+  const store = openStore();
+  assert.equal(store.getState().claudeAt, 0);
+  store.switchPracticeOwner('first');
+  assert.equal(store.getState().xp, 0, 'unowned legacy history is never claimed');
+  store.applyRemote(first);
+  store.switchPracticeOwner(null);
+  assert.equal(store.getState().corrections.private, undefined);
+  assert.equal(store.getState().shaky.a1_08, undefined);
+  store.switchPracticeOwner('second');
+  assert.equal(store.getState().xp, 0);
+  assert.equal(store.getState().claudeAt, 0);
+  store.recordAnswer(null, true, { correctionId: 'other' });
+  store.switchPracticeOwner('first');
+  assert.equal(store.getState().xp, 100);
+  assert.equal(store.getState().corrections.private.correct, false);
+  assert.equal(store.getState().corrections.other, undefined);
+  store.switchPracticeOwner(null);
+  store.removeLocalPractice('first');
+  const reloaded = openStore();
+  reloaded.switchPracticeOwner('second');
+  assert.equal(reloaded.getState().corrections.other.correct, true);
+  assert.equal(reloaded.getState().corrections.private, undefined);
+  reloaded.switchPracticeOwner('first');
+  assert.equal(reloaded.getState().xp, 0);
+  storage.clear();
+  storage.set('practice_v1', JSON.stringify({ ...emptyState(), updatedAt: 99, xp: 55 }));
+  const guest = openStore();
+  assert.equal(guest.getState().xp, 55);
+  guest.switchPracticeOwner('new');
+  assert.equal(guest.getState().xp, 55);
+  guest.switchPracticeOwner(null);
+  guest.switchPracticeOwner('someone-else');
+  assert.equal(guest.getState().xp, 0);
+});
+
+test('leaderboard stats never include correction attempts, rule names or exercise history', async () => {
+  const { build } = await import('esbuild');
+  const { runInNewContext } = await import('node:vm');
+  const result = await build({
+    entryPoints: ['app/social/stats.ts'], bundle: true, platform: 'node', format: 'cjs',
+    write: false, external: ['react', 'firebase/firestore', '../firebase'],
+    define: { 'import.meta.env.DEV': 'false' },
+  });
+  const mod = {};
+  runInNewContext(result.outputFiles[0].text, { module: mod, require: () => ({}) });
+  const practice = emptyState();
+  practice.items.privateExercise = item(1);
+  practice.shaky.privateRule = { t: 1, items: ['privateExercise'] };
+  practice.corrections.privateAnswer = { day: 1, correct: false };
+  practice.claudeAt = 123;
+  const profile = mod.exports.profileStatsFrom(practice, 3);
+  assert.deepEqual(Object.keys(profile).sort(), [
+    'badges', 'bestStreak', 'lastDay', 'level', 'mastered', 'streak', 'topBadges', 'week', 'weekXp', 'xp',
+  ]);
+  assert.deepEqual(profile, mod.exports.profileStatsFrom(emptyState(), 3));
+});
+
 test('practicePatch: first upload is a full write', () => {
   assert.equal(practicePatch(emptyState(), null), 'full');
 });

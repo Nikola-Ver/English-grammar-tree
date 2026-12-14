@@ -34,7 +34,7 @@ Grammar textbooks are long. Apps are noisy. **English Grammar Tree** is a single
 <td width="50%">
 
 ### 🌳 Grow your grammar tree
-Daily 5-minute sessions with spaced repetition, 47 rule-linked games, streaks, badges and level exams. Your progress is a painted tree: bare at first, then every rule you learn puts leaves, blossom and finally an apple on its own twigs.
+Daily 5-minute sessions with spaced repetition, 47 rule-linked games, streaks, badges and level exams. Your progress grows on an oak. As you practise, every rule you learn puts leaves, blossom and finally an apple on its own twigs.
 
 </td>
 <td width="50%">
@@ -94,46 +94,46 @@ A polished **light/dark theme** (no flash on load), particle animations on rule 
 
 ### 🌳 Today — practise every day and watch your tree grow
 
-The **Today** tab (the default) turns the reference into a daily habit. A greeting card shows your 🔥 streak, the daily XP ring and your level, nudges you with what matters most right now (a streak at risk, leaves to water, XP left to the goal) and puts **one big button** in front of you: the daily session. Everything else sits behind a sticky switcher — **Tree · Games · Leaderboard · Progress · Badges**.
+The **Today** tab (the default) turns the reference into a daily habit. A greeting card shows your 🔥 streak, the daily XP ring and your level, nudges you with what matters most right now (a streak at risk, leaves to water, XP left to the goal) and puts **one big button** in front of you: the daily session. Everything else sits behind a sticky switcher — **Tree · Corrections · Games · Leaderboard · Progress · Badges**.
 
 ![Today tab: streak, daily goal, the session button and the tree](screenshots/today.jpg)
 
-#### 🌳 The tree — your progress, painted
+#### 🌳 The progress tree
 
-The tree is the heart of the app. It is not a decoration with a progress bar next to it: **the foliage itself is your progress**. A brand-new learner sees a bare winter tree; a learner who has mastered everything sees a crown heavy with apples.
+Each learner starts with a budding oak. Correct answers grow the foliage. Blossom and fruit show which rules you can recall over time.
 
-![The same tree on day one, a few weeks in, and with everything mastered](screenshots/tree-growth.jpg)
+| First buds | Full foliage |
+|---|---|
+| ![The budding oak in daylight](public/tree/oak-day.jpg) | ![The same oak in summer](public/tree/canopy-day.jpg) |
 
 **How to read it**
 
 | On the tree | Means |
 |---|---|
 | 🌰 A bud on a bare twig | You haven't started this rule |
-| 🌱 A few pale young leaves | Your first correct answers |
+| 🌱 A small cluster of leaves | Your first correct answers |
 | 🍃 A full green spray | You're learning the rule |
 | 🌸 Blossom | You know it — it counts as "in bloom" |
 | 🍎 An apple | Long-term memory: mastered |
 | 🍂 Yellow tips | It's due for review |
-| 🟡 A fully yellow spray with a red ring | A **shaky** rule: you keep getting it wrong in real use |
+| 🟡 A yellow spray with a dashed amber ring | A **shaky** rule that needs practice |
 
 **How it is organised**
 
-- A painted tree in a meadow: one limb per CEFR level, and every one of the 143 rules owns its own twigs and its own area of the crown.
+- Each CEFR level has a branch. All 143 rules have their own twigs and a selectable area of the crown.
 - Rules follow the branch in curriculum order, so a topic fills in one sub-branch at a time and you can see where you are in a level.
-- Each limb carries a wooden sign with its level and count. A level in full bloom gets extra blossom and a gold sign.
+- Tap a level ring to zoom into its branch. The app highlights a shaky or due rule first. Use the rule picker to explore the branch, then select **Whole tree** to zoom out.
 - Point at the crown to see a rule's area and name; tap it to open the rule or practise it. Every rule is also reachable by keyboard and screen reader.
-- The meadow follows your clock — night, sunrise, afternoon, sunset — and the limbs sway in the wind while leaves drift down (off when *reduce motion* is on, paused when the tree is off-screen).
-- **Level exams** (20 mixed questions, 80% to pass) earn a 👑 on the level's sign and a downloadable certificate.
-
-![Pointing at the crown shows a rule's area and name; tapping it opens its card](screenshots/tree-rule-card.jpg)
+- The meadow follows your clock by default. Choose sunrise, daylight, sunset or moonlight to keep a favourite scene. The [foliage](scripts/oak-artwork.md) grows along the branches in each light. Falling leaves and fireflies pause off-screen and respect *reduce motion*.
+- **Level exams** (20 mixed questions, 80% to pass) earn a 👑 on the level’s progress ring and a downloadable certificate.
 
 <sub><em>Tap a rule's area to see its stage, your accuracy, and buttons to practise it or open the rule.</em></sub>
 
 The scene follows the time on your device, cross-fading over an hour at each change:
 
-![The meadow at night, sunrise, afternoon and sunset](screenshots/tree-day-cycle.jpg)
+![The oak at sunset](public/tree/oak-sunset.jpg)
 
-Under the hood the tree is a painting cut into a trunk and six limbs, with leaves, blossom and fruit added from painted sprites on mapped twig points. The layout is computed for however many rules a level has, so adding rules never needs new artwork.
+Four fixed views share the same root flare, trunk and branches. The canvas adds two layers of foliage around traced twigs. The bark remains visible between clusters as the crown fills in. See the [artwork and generation prompts](scripts/oak-artwork.md).
 
 **🎯 Learning loop**
 - **Daily session** — 12 short exercises (~5 min): due reviews first, your recent mistakes, then a few items from the next new rule. Spaced repetition (Leitner boxes: 1 → 3 → 7 → 14 → 30 → 60 → 120 days) decides what comes back and when.
@@ -179,11 +179,13 @@ The full list: error hunter, right-or-wrong sprint, gap fill, sentence builder, 
 - **Word traps** — false friends (*magazine ≠ магазин*), word partners (*make* vs *do*, *take a photo*), phrasal verbs and verb + preposition (*depend on*, *wait for*).
 - **«Как не звучать грубо»** — turn direct Russian-style requests into natural, polite English.
 
-**🤖 Claude connector** — connect Claude (Desktop or Claude Code) to your account with a small local program. No server and no paid plan: it runs on your computer and syncs once a day or on request. See [mcp/README.md](mcp/README.md).
-- **Reads your progress** — level, streak, the stage of every rule, weakest rules and traps.
-- **Corrects you in real conversations** and logs each mistake against a rule. A rule you keep breaking is marked **shaky** — even if it is ticked as done — and returns to your daily session until you get its exercises right on 3 different days.
-- **Flags a rule as shaky itself** when it sees you don't really command it, with a one-line reason shown in the app.
-- **Drills count as real practice** — Claude asks the app's own exercises in chat: correct answers move the rule forward on your tree, wrong ones come back for review, and a finished round counts as a session towards your daily goal and streak.
+**✍️ Personal corrections** — go to **Today → Corrections**. Choose a review from your history, compare the edited words, listen to the full rewrite and practise. Each question offers immediate feedback. Retry just the ones you missed. The sample works without signing in and earns no XP.
+
+**🤖 MCP connector** — connect Codex, Claude or another MCP client to the app with the [local connector](mcp/README.md).
+
+- Check your progress and recurring errors without uploading anything. Enable automatic examples for immediate reviews. The manual queue stays separate until you ask to sync.
+- Link a correction to a grammar rule, add an explanation and supply a new exercise. Use an illustrative example to keep your original wording out of the review. Style suggestions are optional and never count as mistakes.
+- Flag a rule for practice or mark a demonstrated rule as known. Exercises answered in chat count towards progress after sync.
 
 **📊 Progress** — XP per day, a 16-week activity heatmap, mastery by level (Grammar and Murphy companion), your weakest rules, and practice settings (daily goal, sound, placement, reset).
 
@@ -193,12 +195,13 @@ Exercises come from the existing rule content (≈1,100 common-mistake pairs and
 
 #### 💾 How practice is saved
 
-- **On the device:** instantly in `localStorage` (writes are coalesced per burst and flushed when the tab is hidden), so the app works fully offline.
+- The browser stores practice results separately for each account. Guest work joins the account when you sign in. A legacy practice cache containing coaching history without an owner stays separate. Sign in online to recover your synced results.
+- **Corrections** load from `users/{uid}/practice/claude` after sign-in. The app listens for new reviews, keeps their text in memory and clears the list on sign-out. Friends and leaderboard viewers cannot read the log.
 - **In the cloud** (when signed in), at `users/{uid}/practice/state` — tuned to keep Firestore usage tiny:
   - **Reads:** one document read at sign-in, plus one when you come back to the tab after 3+ minutes (to pick up another device). No realtime listener, so your own writes never come back as reads.
   - **Writes:** only the fields that changed since the last sync (single items, days, streak…) via a merge write, debounced to one write per burst of activity (≤ every 20 s while you play), flushed at the end of each session and when the tab is hidden. A full overwrite happens only on first upload or after a reset.
   - **Merge:** per-item last-write-wins, so two devices can practise offline and sync later; a reset on one device wins over older data everywhere.
-- **Public profile** (`profiles/{uid}`) is rewritten only when a shown number changes, at most every 30 s (immediately at the end of a session). Leaderboards are cached for a minute; the only live listener is on your own friend requests.
+- **Public profile** (`profiles/{uid}`) is rewritten only when a shown number changes, at most every 30 s (immediately at the end of a session). Leaderboards are cached for a minute. Friend requests update live.
 
 ### 📐 Grammar rules — organized, expandable, searchable
 
@@ -402,7 +405,7 @@ english-grammar-tree/
 │   ├── i18n/               # Locales, AI prompt templates, rule translations
 │   ├── services/           # Firestore service, sync registry
 │   └── utils/              # Deep links, selection, clipboard, particles
-├── mcp/                    # Local Claude connector (MCP server) — see mcp/README.md
+├── mcp/                    # Local MCP connector (MCP server) — see mcp/README.md
 ├── public/                 # PWA assets and the tree artwork (public/tree)
 ├── scripts/                # Build / maintenance scripts and tests
 └── screenshots/
@@ -427,7 +430,7 @@ npm run build
 # Deploy to Firebase (hosting + Firestore rules and indexes)
 npm run deploy
 
-# Build the local Claude connector (mcp/dist/index.js)
+# Build the local MCP connector (mcp/dist/index.js)
 npm run build:mcp
 ```
 
@@ -446,7 +449,7 @@ npm run lint      # Biome lint check
 npm run format    # Auto-format
 npm run check     # Format + lint fix
 npm run preview   # Preview production build
-npm test          # Unit tests (SRS, sync diffing, social helpers, translation grading, traps, Claude connector, tree layout) + content validator + translation check
+npm test          # Unit tests (SRS, sync diffing, social helpers, translation grading, traps, MCP connector, tree layout) + content validator + translation check
 ```
 
 ---

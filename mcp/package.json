@@ -1,7 +1,7 @@
 {
   "name": "english-grammar-tree-mcp",
-  "version": "0.1.0",
-  "description": "Local Claude connector for English Grammar Tree: Claude reads your progress, corrects your English and sends your real mistakes back to the app.",
+  "version": "0.4.0",
+  "description": "Local MCP connector for English Grammar Tree progress, personal corrections and practice.",
   "type": "module",
   "bin": {
     "english-grammar-tree-mcp": "dist/index.js"

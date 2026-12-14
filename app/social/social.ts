@@ -220,6 +220,7 @@ export async function startSocial(user: User): Promise<void> {
       lastPublishedJson = JSON.stringify(me);
     } else {
       const code = await claimCode(user.uid);
+      if (state.uid !== user.uid) return;
       me = {
         uid: user.uid,
         name: defaultName(user),
@@ -229,10 +230,12 @@ export async function startSocial(user: User): Promise<void> {
         ...(pendingStats ?? EMPTY_STATS),
       };
       await writeProfile(me);
+      if (state.uid !== user.uid) return;
     }
     set({ me, ready: true });
     if (pendingStats) void publishProfile(pendingStats, true);
   } catch {
+    if (state.uid !== user.uid) return;
     set({ ready: true });
   }
   listenFriendships(user.uid);
@@ -243,6 +246,8 @@ export function stopSocial() {
   unsubFriendships = null;
   if (publishTimer) clearTimeout(publishTimer);
   publishTimer = null;
+  pendingStats = null;
+  lastPublishedAt = 0;
   cache.clear();
   lastPublishedJson = '';
   set({ uid: null, ready: false, me: null, friendships: [], people: {} });
@@ -267,7 +272,7 @@ export function publishProfile(stats: ProfileStats, force = false): Promise<void
       if (JSON.stringify(latest) === lastPublishedJson || !navigator.onLine) return resolve();
       try {
         await writeProfile(latest);
-        set({ me: latest });
+        if (state.uid === latest.uid) set({ me: latest });
       } catch {
         // offline — next change retries
       }

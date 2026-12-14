@@ -39,7 +39,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,webp,woff,woff2}'],
+        globIgnores: ['tree/meadow-*.webp', 'tree/limb*.webp', 'tree/trunk.webp', 'tree/spr_{[dgy]?,wilt,bud}.webp'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         disableDevLogs: true,
         navigateFallbackDenylist: [/^\/privacy\.html$/],

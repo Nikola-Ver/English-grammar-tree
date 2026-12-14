@@ -119,6 +119,72 @@ test('Firestore values survive an encode/decode round trip', () => {
   assert.equal(parseClaudeDoc(doc)[0].id, 'c1');
 });
 
+test('live reviews follow the signed-in account and ignore stale snapshots', async () => {
+  const { build } = await import('esbuild');
+  const result = await build({
+    entryPoints: ['app/practice/claudeLog.ts'],
+    platform: 'node',
+    bundle: true,
+    format: 'cjs',
+    write: false,
+    external: ['firebase/firestore', '../firebase'],
+  });
+  const callbacks = [];
+  const closed = [];
+  const storage = new Map([
+    ['claude_log_v1', JSON.stringify([mistake('legacy', 1)])],
+    ['corrections_v2', JSON.stringify({ uid: 'first', list: [mistake('old', 2)] })],
+  ]);
+  const firestore = {
+    doc: (_, collection, uid) => uid,
+    onSnapshot(uid, receive) {
+      callbacks.push(receive);
+      return () => closed.push(uid);
+    },
+  };
+  const local = {
+    getItem: (key) => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  };
+  const mod = {};
+  const deps = (id) => id === 'firebase/firestore' ? firestore : {};
+  const { runInNewContext } = await import('node:vm');
+  runInNewContext(result.outputFiles[0].text, { require: deps, module: mod, localStorage: local });
+  const { watchClaudeLog, stopClaudeLog, getClaudeLog, subscribeClaudeLog } = mod.exports;
+  assert.equal(storage.size, 0, 'old browser caches are cleared before sign-in');
+  assert.equal(getClaudeLog().length, 0);
+  const receive = (i, id) => callbacks[i]({
+    exists: () => true,
+    data: () => ({ m: { [id]: mistake(id, 1) } }),
+    metadata: {},
+  });
+  let updates = 0;
+  const unsubscribe = subscribeClaudeLog(() => updates++);
+  watchClaudeLog('first');
+  watchClaudeLog('first');
+  assert.equal(callbacks.length, 1);
+  receive(0, 'review1');
+  assert.equal(getClaudeLog()[0].id, 'review1');
+  assert.equal(storage.size, 0, 'review text stays out of persistent storage');
+  const before = updates;
+  receive(0, 'review2');
+  assert.equal(updates, before + 1);
+  assert.equal(getClaudeLog()[0].id, 'review2');
+  watchClaudeLog('second');
+  assert.equal(getClaudeLog().length, 0);
+  receive(0, 'old');
+  assert.equal(getClaudeLog().length, 0);
+  receive(1, 'other');
+  assert.equal(getClaudeLog()[0].id, 'other');
+  stopClaudeLog();
+  receive(1, 'late');
+  assert.equal(getClaudeLog().length, 0);
+  assert.equal(storage.size, 0);
+  assert.deepEqual(closed, ['first', 'second']);
+  unsubscribe();
+});
+
 test('sign-in handoff: only the right state is accepted', async () => {
   process.env.EGT_NO_BROWSER = '1';
   const { startLogin } = await import('../../mcp/src/login.js');
@@ -132,6 +198,10 @@ test('sign-in handoff: only the right state is accepted', async () => {
   assert.match(await (await fetch(`http://127.0.0.1:${port}/done`)).text(), /Connecting/);
   assert.equal((await post({ ...creds, state })).status, 204);
   assert.deepEqual(await login.done, creds);
+  const second = startLogin();
+  await second.url;
+  second.cancel();
+  assert.equal(await second.done, null);
 });
 
 test('connector end to end against a fake Firebase', async () => {
@@ -158,6 +228,8 @@ test('connector end to end against a fake Firebase', async () => {
   };
   const state = { ...emptyState(), xp: 420, settings: { goal: 50, sound: true, placement: 'B1', updatedAt: 1 } };
   const patches = [];
+  let version = '2026-01-02T03:04:05.001Z';
+  let conflict = false;
   const fake = http.createServer((req, res) => {
     let body = '';
     req.on('data', (c) => {
@@ -169,11 +241,18 @@ test('connector end to end against a fake Firebase', async () => {
       assert.equal(req.headers.authorization, 'Bearer ID');
       assert.ok(req.url.includes('/projects/p/databases/(default)/documents/users/u1/practice/'));
       if (req.method === 'PATCH') {
+        assert.equal(new URL(req.url, 'http://localhost').searchParams.get('currentDocument.updateTime'), version);
+        if (conflict) {
+          conflict = false;
+          version = '2026-01-02T03:04:05.002Z';
+          remoteLog.updatedAt = Date.now() + 1000;
+          return json({error:{status:'FAILED_PRECONDITION'}},400);
+        }
         patches.push({ url: decodeURIComponent(req.url), doc: decodeFields(JSON.parse(body).fields) });
         return json({});
       }
       if (req.url.endsWith('/state')) return json({ fields: encodeFields(state) });
-      if (req.url.endsWith('/claude')) return json({ fields: encodeFields(remoteLog) });
+      if (req.url.endsWith('/claude')) return json({fields: encodeFields(remoteLog),updateTime:version});
       json({ error: { message: 'not found' } }, 404);
     });
   });
@@ -212,7 +291,19 @@ test('connector end to end against a fake Firebase', async () => {
     assert.equal(init.result.protocolVersion, '2025-06-18');
     assert.match(init.result.instructions, /English coach/);
     const tools = (await rpc('tools/list')).result.tools.map((t) => t.name);
-    assert.deepEqual(tools, ['get_progress', 'list_rules', 'log_mistakes', 'get_drills', 'log_drill_result', 'flag_shaky', 'sync', 'connect']);
+    assert.deepEqual(tools, [
+      'get_progress',
+      'list_rules',
+      'log_corrections',
+      'get_corrections',
+      'mark_known',
+      'log_mistakes',
+      'get_drills',
+      'log_drill_result',
+      'flag_shaky',
+      'sync',
+      'connect',
+    ]);
 
     // first call of the day syncs
     const p = await call('get_progress');
@@ -236,6 +327,9 @@ test('connector end to end against a fake Firebase', async () => {
     assert.deepEqual(logged.unknown_rule_ids, ['zz_99']);
     assert.equal(logged.waiting_for_sync, 1);
     assert.equal(patches.length, 0, 'nothing is uploaded between syncs');
+    const refreshed = await call('get_progress', { refresh: true });
+    assert.equal(refreshed.entries_waiting_for_sync, 1);
+    assert.equal(patches.length, 0, 'a forced read also preserves pending entries locally');
 
     const round = await call('get_drills', { count: 3 });
     const drills = round.exercises;
@@ -279,6 +373,161 @@ test('connector end to end against a fake Firebase', async () => {
     const saved = JSON.parse(fs.readFileSync(path.join(home, 'data.json'), 'utf8'));
     assert.equal(saved.log.length, 2 + drills.length + 3);
     assert.equal(fs.statSync(path.join(home, 'data.json')).mode & 0o077, 0);
+
+    Object.assign(remoteLog.m, patches[0].doc.m);
+    const quiz = {
+      passage: 'We are discussing school subjects.',
+      prompt: 'I study ___ history.',
+      options: ['the', 'no article'],
+      answer: 1,
+      hint: 'The subject in general.',
+    };
+    const edits = [
+      {
+        rule_id: 'a1_07',
+        wrong: 'I study  the music.',
+        correct: 'I study music.',
+        note: 'Use no article here.',
+        example: true,
+        quiz,
+      },
+      {
+        rule_id: 'w_polite',
+        kind: 'style',
+        wrong: 'Help me.',
+        correct: 'Could you help me?',
+        note: 'A softer request.',
+      },
+    ];
+    const bad = await rpc('tools/call', {
+      name: 'log_corrections',
+      arguments: { edits: [edits[0], { ...edits[1], quiz: { ...quiz, answer: 9 } }] },
+    });
+    assert.equal(bad.result.isError, true);
+    assert.equal(
+      (await call('get_corrections')).waiting_for_sync,
+      0,
+      'validate a whole review before persisting it',
+    );
+    const review = await call('log_corrections', { edits });
+    assert.equal(review.saved, 2);
+    assert.equal(review.rules.length, 1, 'style advice is not a mistake');
+    const listing = await call('get_corrections', { refresh: true });
+    assert.equal(patches.length, 1);
+    assert.equal(listing.reviews[0].id, review.review_id);
+    assert.deepEqual(
+      listing.reviews[0].edits.map((e) => e.kind),
+      ['mistake', 'style'],
+    );
+    assert.deepEqual(listing.reviews[0].edits[0].quiz, quiz);
+    assert.equal(listing.recurring_30d[0].count, 3);
+    const known = await call('mark_known', {
+      rule_id: 'a1_02',
+      reason: 'Explained and demonstrated negation.',
+    });
+    assert.equal(known.rule.stage, 'mastered');
+    assert.equal(known.rule.accuracy_in_app, null);
+    assert.equal((await call('sync')).uploaded_entries, 3);
+    const parsed = parseClaudeDoc(patches[1].doc);
+    assert.equal(parsed.find((e) => e.k === 'style').r, 'w_polite');
+    assert.equal(parsed.find((e) => e.k === 'known').r, 'a1_02');
+    assert.deepEqual(parsed.find((e) => e.r === 'a1_07').quiz, quiz);
+    assert.equal(parsed.find((e) => e.r === 'a1_07').w, edits[0].wrong);
+    assert.equal(parsed.find((e) => e.r === 'a1_07').example, true);
+    Object.assign(remoteLog.m, patches[1].doc.m);
+    state.corrections[parsed.find((e) => e.r === 'a1_07').id] = {
+      day: dayNumber(now),
+      correct: true,
+    };
+    const readback = await call('get_corrections', { refresh: true, rule_id: 'a1_07' });
+    assert.equal(readback.reviews[0].edits[0].practice.correct, true);
+    assert.equal(readback.reviews[0].edits[0].pending, false);
+    assert.equal(patches.length, 2);
+
+    // Restart in rule-only mode with a queue that was created in text mode.
+    await call('log_corrections', { edits });
+    const privateChild = spawn(process.execPath, [out], {
+      env: {
+        ...process.env,
+        EGT_HOME: home,
+        EGT_TOKEN_URL: base + '/token',
+        EGT_FIRESTORE_URL: base,
+        EGT_NO_TEXT: '1',
+      },
+      stdio: ['pipe', 'pipe', 'inherit'],
+    });
+    const output = [];
+    privateChild.stdout.on('data', (chunk) => output.push(chunk));
+    const exit = new Promise((resolve, reject) => {
+      privateChild.on('close', resolve);
+      privateChild.on('error', reject);
+    });
+    privateChild.stdin.end(
+      JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'sync' } }) +
+        '\n',
+    );
+    assert.equal(await exit, 0);
+    assert.doesNotMatch(Buffer.concat(output).toString(), /music|student/);
+    assert.equal(patches.length, 3);
+    const scrubbed = Object.values(patches[2].doc.m);
+    assert.equal(scrubbed.length, 2);
+    assert.ok(scrubbed.every((e) => !e.w && !e.c && !e.quiz && !e.label && !e.n));
+
+    // Two Codex calls, one interrupted by a simultaneous edit to the same log.
+    // Neither may upload an unrelated entry, even after restarting the process.
+    await call('log_mistakes', {
+      mistakes: [{ rule_id: 'a1_06', wrong: 'private draft', correct: 'private revision' }],
+    });
+    const queued = fs.readFileSync(path.join(home, 'data.json'), 'utf8');
+    const auto = async (edits) => {
+      const child = spawn(process.execPath, [out], {
+        env: {
+          ...process.env,
+          EGT_HOME: home,
+          EGT_TOKEN_URL: base + '/token',
+          EGT_FIRESTORE_URL: base,
+          EGT_AUTO_CORRECTIONS: 'examples',
+        },
+        stdio: ['pipe', 'pipe', 'inherit'],
+      });
+      const output = [];
+      child.stdout.on('data', (chunk) => output.push(chunk));
+      const end = new Promise((resolve, reject) => {
+        child.on('close', resolve);
+        child.on('error', reject);
+      });
+      child.stdin.end(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'log_corrections', arguments: { edits } },
+        }) + '\n',
+      );
+      assert.equal(await end, 0);
+      return JSON.parse(Buffer.concat(output).toString()).result;
+    };
+    assert.equal((await auto(edits)).isError, true, 'unlabelled wording is rejected');
+    assert.equal(patches.length, 3);
+    conflict = true;
+    const examples = edits.map((e) => ({ ...e, example: true }));
+    const automatic = JSON.parse((await auto(examples)).content[0].text);
+    assert.equal(automatic.uploaded_entries, 2);
+    assert.equal(conflict, false);
+    assert.equal(patches.length, 4);
+    assert.doesNotMatch(JSON.stringify(patches[3].doc), /private draft|private revision/);
+    const fresh = parseClaudeDoc(patches[3].doc);
+    assert.ok(
+      fresh.every(
+        (e) => e.example && e.group === automatic.review_id && e.at > remoteLog.updatedAt,
+      ),
+    );
+    Object.assign(remoteLog.m, patches[3].doc.m);
+    const retry = JSON.parse((await auto(examples)).content[0].text);
+    assert.equal(retry.duplicate, true);
+    assert.equal(retry.uploaded_entries, 0);
+    assert.equal(patches.length, 4, 'a repeated review does not upload again');
+    assert.equal(fs.readFileSync(path.join(home, 'data.json'), 'utf8'), queued);
   } finally {
     child.kill();
     fake.close();
@@ -349,4 +598,124 @@ test('Claude practice counts towards XP, the daily goal, the streak and sessions
   // below the goal the streak does not move
   const few = creditClaudePractice(s, answers.slice(0, 2), []);
   assert.equal(few.streak.cur, base.streak.cur);
+});
+
+test('personal edits preserve punctuation, multiple changes, case, and unchanged text', async () => {
+  const { diffWords, parseQuestion, questionFor, correctionGroups } = await import(
+    '../../app/practice/corrections.ts'
+  );
+  for (const [w, c] of [
+    ['i saw, a old house.', 'I saw an old house.'],
+    ['Use the UI.', 'Use UI.'],
+    ['Hi.', 'Hi!'],
+    ['A  line\n<hello>', 'a line 😀 <world>'],
+    ['', 'Hello!'],
+    ['Delete me', ''],
+    ['We agree.', 'We agree.'],
+  ]) {
+    const changes = diffWords(w, c);
+    const side = (skip) =>
+      changes
+        .filter((s) => s.kind !== skip)
+        .map((s) => s.text)
+        .join('');
+    assert.equal(side('new'), w);
+    assert.equal(side('old'), c);
+  }
+  assert.deepEqual(
+    diffWords('use the app', 'use an app')
+      .filter((s) => s.kind !== 'same')
+      .map((s) => s.text),
+    ['the', 'an'],
+  );
+  assert.equal(
+    parseQuestion({ prompt: 'Choose', options: ['same', ' same '], answer: 1 }),
+    undefined,
+  );
+  assert.equal(parseQuestion({ prompt: 'Choose', options: ['x', 'y'], answer: -1 }), undefined);
+  const old = mistake('old', 2);
+  const fallback = questionFor(old, 'Choose');
+  assert.equal(fallback.options[fallback.answer], old.c);
+  assert.equal(questionFor({ ...old, w: '', c: '' }, 'Choose'), undefined);
+  const batch = [
+    { ...old, id: 'second', group: 'g', order: 1, k: 'style' },
+    { ...old, id: 'first', group: 'g', order: 0 },
+  ];
+  const grouped = correctionGroups([
+    ...batch,
+    old,
+    { ...old, k: 'session' },
+    { ...old, k: 'flag' },
+  ]);
+  assert.deepEqual(
+    grouped.map((g) => g.entries.map((e) => e.id)),
+    [['first', 'second'], ['old']],
+  );
+});
+
+test('style and known events never manufacture XP or clear existing mistakes', () => {
+  const base = emptyState();
+  const wrong = review(undefined, false, NOW - 1000);
+  base.items.i0 = wrong;
+  const newer = review(undefined, true, NOW + 10);
+  base.items.i1 = newer;
+  const style = { ...mistake('s', 0), k: 'style' };
+  const known = { ...mistake('k', 0), k: 'known' };
+  assert.deepEqual(applyClaudeMistakes(base, [style], itemsOf, NOW).items, base.items);
+  const result = applyClaudeMistakes(base, [known], itemsOf, NOW);
+  assert.deepEqual(result.items.i0, wrong);
+  assert.deepEqual(result.items.i1, newer);
+  assert.equal(result.items.i2.b, 3);
+  assert.equal(result.items.i2.n, 0);
+  assert.deepEqual(result.answers, []);
+  assert.deepEqual(result.sessions, []);
+});
+
+test('personal practice only credits the first attempt per day and syncs its outcome', async () => {
+  const { getState, recordAnswer, flushLocal } = await import('../../app/practice/store.ts');
+  const before = getState();
+  const previous = globalThis.window;
+  globalThis.window = { dispatchEvent() {} };
+  try {
+    assert.equal(recordAnswer(null, false, { correctionId: 'myEdit' }), 2);
+    assert.equal(recordAnswer(null, true, { correctionId: 'myEdit' }), 0);
+    const after = getState();
+    assert.equal(after.xp, before.xp + 2);
+    assert.deepEqual(after.items, before.items);
+    assert.equal(after.corrections.myEdit.correct, false);
+    assert.deepEqual(practicePatch(after, before).corrections, after.corrections);
+    const changed = { day: dayNumber(), correct: true };
+    const sibling = { ...after, corrections: { ...after.corrections, another: changed } };
+    assert.deepEqual(practicePatch(sibling, after).corrections, { another: changed });
+    assert.deepEqual(mergeStates(after, before).corrections, after.corrections);
+  } finally {
+    flushLocal();
+    globalThis.window = previous;
+  }
+});
+
+test('personal playback requires an on-device English voice and prefers a British one', async () => {
+  const { hasLocalEnglishVoice, speak } = await import('../../app/practice/speech.ts');
+  const voices = [{ lang: 'en-GB', name: 'Cloud', localService: false }];
+  const previous = globalThis.window;
+  const utterance = globalThis.SpeechSynthesisUtterance;
+  const spoken = [];
+  globalThis.SpeechSynthesisUtterance = class {};
+  globalThis.window = {
+    SpeechSynthesisUtterance: globalThis.SpeechSynthesisUtterance,
+    speechSynthesis: { getVoices: () => voices, speak: (u) => spoken.push(u), cancel() {} },
+  };
+  try {
+    assert.equal(hasLocalEnglishVoice(), false);
+    speak('Example.', 0.92, true);
+    assert.equal(spoken.length, 0);
+    voices.push({ lang: 'en-US', name: 'Samantha', localService: true });
+    voices.push({ lang: 'en-GB', name: 'British', localService: true });
+    assert.equal(hasLocalEnglishVoice(), true);
+    speak('Example.', 0.92, true);
+    assert.equal(spoken[0].voice, voices[2]);
+  } finally {
+    globalThis.window = previous;
+    globalThis.SpeechSynthesisUtterance = utterance;
+  }
 });
