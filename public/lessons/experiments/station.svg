@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="panorama" viewBox="0 0 660 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="hall-sky" x2="0" y2="1"><stop stop-color="#7eb7c0"/><stop offset=".58" stop-color="#ffdca7"/><stop offset="1" stop-color="#f6af83"/></linearGradient></defs>
+ <rect width="660" height="200" fill="url(#hall-sky)"/><circle fill="#fff1bc" cx="488" cy="50" r="34"/>
+ <path d="M0 75 82 44 156 82 241 54 287 81 380 36 515 91 597 44 660 61V170H0" fill="#798f97"/>
+ <path d="M0 92 84 80 157 95 258 72 382 103 605 78 660 93V190H0" fill="#416974"/>
+ <path fill="#fbe8c5" d="M355 48l25-12 25 11-15-1 6 6-16-9-13 9 2-6Z"/>
+ <path d="M96 26q6-1 10 5 5-6 10-5" fill="none" stroke="#264253" stroke-width="1.5"/><path d="M132 39q6-1 10 5 5-6 10-5" fill="none" stroke="#264253" stroke-width="1.5"/><path d="M168 26q6-1 10 5 5-6 10-5" fill="none" stroke="#264253" stroke-width="1.5"/><path d="M204 39q6-1 10 5 5-6 10-5" fill="none" stroke="#264253" stroke-width="1.5"/>
+ <path fill="#26505a" d="M0 0h660v9H0ZM0 0h20v200H0zm640 0h20v200h-20ZM142 0h9v151h-9zm360 0h9v151h-9z"/><path fill="#855447" d="M0 134h660v66H0z"/><path stroke="#e4a071" stroke-width="7" d="M0 137h660"/><path stroke="#552e2a" stroke-width="2" d="M0 158h660M0 181h660"/>
+ </svg>

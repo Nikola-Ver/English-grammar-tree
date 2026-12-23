@@ -391,4 +391,26 @@ export const MODAL_DRILLS: Seed[] = [
       ru: "Нет необходимости → don't need to. После модального needn't частица to не ставится.",
     },
   },
+  {
+    id: 'lesson_b2_22',
+    kind: 'choice',
+    rules: ['b2_22'],
+    prompt: 'By order of the director, all staff ___ report at nine.',
+    options: ['are to', 'are for'],
+    why: {
+      en: 'Be to expresses a formal instruction.',
+      ru: 'Be to выражает официальное предписание.',
+    },
+  },
+  {
+    id: 'lesson_b2_25',
+    kind: 'choice',
+    rules: ['b2_25'],
+    prompt: 'How ___ you speak to her like that!',
+    options: ['dare', 'do dare'],
+    why: {
+      en: 'The exclamation How dare you uses modal dare.',
+      ru: 'В восклицании How dare you глагол dare модальный.',
+    },
+  },
 ];

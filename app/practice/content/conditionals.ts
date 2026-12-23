@@ -471,4 +471,15 @@ export const CONDITIONAL_DRILLS: Seed[] = [
       ru: 'Причина в настоящем, результат в прошлом → смешанный тип: if + Past Simple, would have + V3.',
     },
   },
+  {
+    id: 'lesson_b1_28',
+    kind: 'choice',
+    rules: ['b1_28'],
+    prompt: 'I’ll text you as soon as the plane ___.',
+    options: ['lands', 'will land'],
+    why: {
+      en: 'Use the present form in a future time clause.',
+      ru: 'В придаточном времени о будущем нужна форма настоящего времени.',
+    },
+  },
 ];

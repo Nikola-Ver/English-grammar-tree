@@ -1505,4 +1505,91 @@ export const CONTRAST_A1B1: Record<string, RuContrast> = {
     ],
     trap: 'phrasal',
   },
+  a1_25: {
+    ru: 'В русском «мой» употребляется и с существительным, и без него. В английском перед существительным ставьте my, а вместо всей группы — mine.',
+    en: 'In Russian the same possessive form can stand alone or describe a noun. English uses my before a noun and mine alone. Ask whether the noun follows.',
+    pairs: [
+      { ru: 'Это мой.', calque: 'This is my.', en: 'This is mine.' },
+      { ru: 'Где твоя сумка?', calque: 'Where is yours bag?', en: 'Where is your bag?' },
+    ],
+    trap: 'wordOrder',
+  },
+  a2_02: {
+    ru: 'В русском прошедшее время часто узнаётся по суффиксу. У неправильных английских глаголов формы лучше учить тройками. Для Past Simple нужна вторая форма.',
+    en: 'Russian shows past time with familiar endings. English has a set of verbs whose past forms must be learnt as separate words. In a simple past statement choose the middle form of go, went, gone.',
+    pairs: [
+      { ru: 'Они ушли.', calque: 'They gone.', en: 'They went.' },
+      { ru: 'Я купила хлеб.', calque: 'I buyed bread.', en: 'I bought bread.' },
+    ],
+    trap: 'tenses',
+  },
+  a2_26: {
+    ru: 'В русском порядок определений свободнее. В нейтральной английской фразе оценка стоит перед размером, а цвет — перед материалом. Ставьте материал ближе к существительному.',
+    en: 'Russian allows flexible order for emphasis. In neutral English, put opinion before size and colour before material. Read from the noun outwards to check what the item is made of first.',
+    pairs: [
+      { ru: 'Старая кожаная сумка.', calque: 'A leather old bag.', en: 'An old leather bag.' },
+      {
+        ru: 'Красное деревянное кресло.',
+        calque: 'A wooden red chair.',
+        en: 'A red wooden chair.',
+      },
+    ],
+    trap: 'wordOrder',
+  },
+  a2_27: {
+    ru: 'В русском «достаточно» может стоять перед прилагательным или существительным. Enough ставьте после прилагательного или наречия, но перед существительным. Too перед прилагательным указывает на избыток.',
+    en: 'The Russian equivalent of enough can precede both adjectives and nouns. English puts enough after an adjective or adverb and before a noun. Too goes before an adjective and suggests a problem.',
+    pairs: [
+      { ru: 'Уже достаточно тепло.', calque: 'It’s enough warm now.', en: 'It’s warm enough now.' },
+      {
+        ru: 'У нас достаточно денег.',
+        calque: 'We have enough of money.',
+        en: 'We have enough money.',
+      },
+    ],
+    trap: 'wordOrder',
+  },
+  a2_28: {
+    ru: 'По-русски разницу показывают «кто» и «кого». В английском проверьте, осталось ли подлежащее в вопросе с who. В этих примерах did нужно только в вопросе к дополнению.',
+    en: 'Russian changes the form of the question word to mark who does what. In English, check whether a subject remains after you replace the missing person with who. Only the object question needs do here.',
+    pairs: [
+      { ru: 'Кто тебе помог?', calque: 'Who did helped you?', en: 'Who helped you?' },
+      { ru: 'Кого ты позвал?', calque: 'Who you called?', en: 'Who did you call?' },
+    ],
+    trap: 'wordOrder',
+  },
+  b1_28: {
+    ru: 'Русский допускает будущее время в обеих частях. В английском в придаточном времени после when или as soon as обычно нужно настоящее. Отличайте его от косвенного вопроса.',
+    en: 'Russian can put the future in both clauses. In English the main clause can carry will while the time clause uses a present form. Ask whether when tells us the time of another action or introduces a question.',
+    pairs: [
+      {
+        ru: 'Напишу, когда доберусь.',
+        calque: 'I’ll write when I’ll get there.',
+        en: 'I’ll write when I get there.',
+      },
+      {
+        ru: 'Дождись, пока он придёт.',
+        calque: 'Wait until he will come.',
+        en: 'Wait until he comes.',
+      },
+    ],
+    trap: 'futureTime',
+  },
+  b1_29: {
+    ru: 'Русское «дом красят» не называет исполнителя. В английском поставьте дом в начало и используйте is being painted для процесса. В has been painted важен готовый результат.',
+    en: 'Russian often leaves the people doing the work unnamed. In English you can make the thing being worked on the subject. Being signals a process. Been after have or has can signal a completed result.',
+    pairs: [
+      {
+        ru: 'Сейчас красят дом.',
+        calque: 'The house is painting now.',
+        en: 'The house is being painted now.',
+      },
+      {
+        ru: 'Когда я пришёл, мыли окна.',
+        calque: 'The windows were being wash when I arrived.',
+        en: 'The windows were being washed when I arrived.',
+      },
+    ],
+    trap: 'tenses',
+  },
 };

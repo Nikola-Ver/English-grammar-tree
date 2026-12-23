@@ -1376,7 +1376,7 @@
     "tip": "",
     "mistakes": [
       "<s>a wooden French old small bag</s> → commande : taille → âge → origine → matière",
-      "<s>a beautiful Italian big car</s> → grosse <em>beautiful</em> voiture italienne (taille avant avis - non)"
+      "<s>a beautiful Italian big car</s> → a <em>beautiful big</em> Italian car"
     ],
     "markers": null,
     "ex": [
@@ -1497,7 +1497,7 @@
     "tip": "",
     "mistakes": [
       "<s>I have seen him last week</s> → I <em>saw</em> him last week (heure précise = Past Simple)",
-      "<s>Did you ever eat sushi?</s> → <em>Have</em> you ever eaten sushi?",
+      "<s>Have you ever ate sushi?</s> → Have you ever <em>eaten</em> sushi?",
       "<s>I met him and he has told me</s> → he <em>told</em> me (dans un contexte du passé)"
     ],
     "markers": {
@@ -3671,6 +3671,136 @@
       [
         "The study examines how social media affects behaviour.",
         "L'étude examine comment les médias sociaux influencent le comportement."
+      ]
+    ]
+  },
+  "a1_25": {
+    "text": "Pronoms possessifs",
+    "note": "my bag → mine",
+    "exp": "Devant le nom, on emploie my, your, his, her, our ou their. Pour remplacer le groupe entier, on emploie mine, yours, his, hers, ours ou theirs. His ne change pas. Ces formes ne prennent pas d’apostrophe.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>This seat is my.</s> → <em>This seat is mine.</em>",
+      "<s>That is hers book.</s> → <em>That is her book.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "These shoes are mine.",
+        ""
+      ],
+      [
+        "Is that coat yours?",
+        ""
+      ],
+      [
+        "Our tickets are cheaper than theirs.",
+        ""
+      ]
+    ]
+  },
+  "a2_27": {
+    "text": "Too et enough",
+    "note": "too heavy · light enough · enough time",
+    "exp": "Too précède l’adjectif et indique un excès. Enough suit l’adjectif ou l’adverbe mais précède le nom. Employer too much avec un indénombrable et too many avec un pluriel.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>It is enough warm.</s> → <em>It is warm enough.</em>",
+      "<s>We have enough of time.</s> → <em>We have enough time.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The box is too heavy to lift.",
+        ""
+      ],
+      [
+        "The room is warm enough for us.",
+        ""
+      ],
+      [
+        "Have we got enough time?",
+        ""
+      ]
+    ]
+  },
+  "a2_28": {
+    "text": "Questions sur le sujet et le complément",
+    "note": "Who called? · Who did you call?",
+    "exp": "Si who ou what remplace le sujet, on n’ajoute pas do dans une question positive neutre. Si le sujet reste exprimé, un verbe lexical au présent ou au passé simple prend do, does ou did et la base verbale.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>Who did broke the glass?</s> → <em>Who broke the glass?</em>",
+      "<s>Who did you invited?</s> → <em>Who did you invite?</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "Who broke the glass?",
+        ""
+      ],
+      [
+        "Who did Alex invite?",
+        ""
+      ],
+      [
+        "What happened next?",
+        ""
+      ]
+    ]
+  },
+  "b1_28": {
+    "text": "Subordonnées temporelles au futur",
+    "note": "when · until · before · as soon as",
+    "exp": "Après when, until, before, after et as soon as, on emploie un présent pour situer une action future. Le present perfect souligne son achèvement. Une question indirecte peut contenir will.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>I will call when I will arrive.</s> → <em>I will call when I arrive.</em>",
+      "<s>Wait until she will return.</s> → <em>Wait until she returns.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "I will call when I arrive.",
+        ""
+      ],
+      [
+        "Wait until the light turns green.",
+        ""
+      ],
+      [
+        "We will leave as soon as you have finished.",
+        ""
+      ]
+    ]
+  },
+  "b1_29": {
+    "text": "Passif progressif",
+    "note": "is being built · was being built",
+    "exp": "Pour une action en cours, employer am, is, are, was ou were suivi de being et du participe passé. Le premier verbe marque le temps et s’accorde avec le sujet. Has been repaired souligne le résultat.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>The road is being repair.</s> → <em>The road is being repaired.</em>",
+      "<s>Our bags are been checked.</s> → <em>Our bags are being checked.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The road is being repaired.",
+        ""
+      ],
+      [
+        "Our bags are being checked.",
+        ""
+      ],
+      [
+        "The hall was being painted when we arrived.",
+        ""
       ]
     ]
   }

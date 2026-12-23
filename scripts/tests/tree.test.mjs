@@ -42,8 +42,11 @@ test('a level without rules leaves its limb bare', () => {
   assert.ok(layout.byLimb[1].every((p) => p.rule === -1));
 });
 
-test('all 143 oak branch markers select their own rule', () => {
-  const layout = check([24, 26, 27, 29, 17, 20]);
+const { DATA } = await import('../../app/data/grammar.ts');
+const counts = DATA.map(l => l.categories.reduce((n, c) => n + c.rules.length, 0));
+
+test('all current oak branch markers select their own rule', () => {
+  const layout = check(counts);
   for (const p of layout.points.filter((p) => p.first)) {
     const x = p.x + 22 * Math.cos(p.a);
     const y = p.y + 22 * Math.sin(p.a);
@@ -71,7 +74,7 @@ test('every branch fits the close-up and transforms back to the same hit area', 
   const { branchView, TREE_SCALE, TREE_X, TREE_Y } = await import(
     '../../app/practice/treeLayout.ts'
   );
-  const layout = buildTreeLayout([24, 26, 27, 29, 17, 20]);
+  const layout = buildTreeLayout(counts);
   assert.deepEqual(branchView([]), { zoom: 1, x: 0, y: 0 });
   for (const limb of layout.byLimb) {
     const { zoom, x, y } = branchView(limb);

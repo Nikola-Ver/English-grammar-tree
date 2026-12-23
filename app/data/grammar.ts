@@ -61,7 +61,7 @@ export const DATA: Level[] = [
               ['They are ready.', 'Они готовы.'],
               ['It is cold today.', 'Сегодня холодно.'],
             ],
-            exc: `Сокращённые формы: I'm, you're, he's, she's, it's, we're, they're. В кратких ответах сокращение запрещено: <em>Yes, I am.</em> (не <s>Yes, I'm</s>)`,
+            exc: `Сокращённые формы: I'm, you're, he's, she's, it's, we're, they're. В конце утвердительного краткого ответа нужна полная форма: <em>Yes, I am.</em> (не <s>Yes, I'm</s>)`,
             links: [
               {
                 label: 'OK English: глагол to be (видео на рус.)',
@@ -225,7 +225,7 @@ export const DATA: Level[] = [
               ['The film we saw was amazing.', 'Фильм, который мы смотрели, был потрясающим.'],
               ['Could you pass the salt?', 'Не мог бы ты передать соль?'],
             ],
-            exc: 'Произношение: <em>the</em> [ðə] перед согласными, [ði] перед гласными. В устной речи часто [ðɪ] для эмфазы.',
+            exc: 'Обычно <em>the</em> произносится [ðə] перед согласным звуком и [ði] перед гласным. Для особого ударения используйте [ðiː].',
             links: [
               {
                 label: 'Объяснение the',
@@ -520,6 +520,21 @@ export const DATA: Level[] = [
               "<s>Its a big house</s> → <em>It's</em> a big house (it's = it is)",
               "<s>The cat hurt it's paw</s> → hurt <em>its</em> paw (its = принадлежность)",
               '<s>Their friends is nice</s> → Their friends <em>are</em> nice',
+            ],
+          },
+          {
+            id: 'a1_25',
+            text: 'Самостоятельные притяжательные местоимения',
+            note: 'my bag → mine',
+            exp: 'Перед существительным ставьте my, your, his, her, our или their. Чтобы не повторять существительное, замените всю группу на mine, yours, his, hers, ours или theirs. У этих форм нет апострофа. Форма his не меняется.',
+            ex: [
+              ['These shoes are mine.', 'Эти туфли мои.'],
+              ['Is that coat yours?', 'Это твоё пальто?'],
+              ['Our tickets are cheaper than theirs.', 'Наши билеты дешевле их билетов.'],
+            ],
+            mistakes: [
+              '<s>This seat is my.</s> → <em>This seat is mine.</em>',
+              '<s>That is hers book.</s> → <em>That is her book.</em>',
             ],
           },
           {
@@ -1546,6 +1561,21 @@ export const DATA: Level[] = [
               '<s>Three furnitures</s> → Three pieces of <em>furniture</em>',
             ],
           },
+          {
+            id: 'a2_27',
+            text: 'Степень и достаточность — too и enough',
+            note: 'too heavy · light enough · enough time',
+            exp: 'Too ставится перед прилагательным и означает превышение предела. Enough ставится после прилагательного или наречия, но перед существительным. Перед неисчисляемым существительным ставьте too much, перед множественным числом — too many. Инфинитив с to поясняет цель.',
+            ex: [
+              ['The box is too heavy to lift.', 'Коробка слишком тяжёлая, чтобы её поднять.'],
+              ['The room is warm enough for us.', 'В комнате нам достаточно тепло.'],
+              ['Have we got enough time?', 'У нас достаточно времени?'],
+            ],
+            mistakes: [
+              '<s>It is enough warm.</s> → <em>It is warm enough.</em>',
+              '<s>We have enough of time.</s> → <em>We have enough time.</em>',
+            ],
+          },
         ],
       },
       {
@@ -1644,6 +1674,21 @@ export const DATA: Level[] = [
               "<s>It's cold, isn't he?</s> → isn't <em>it</em>",
               "<s>She can swim, can't he?</s> → can't <em>she</em>",
               "<s>You don't like it, don't you?</s> → <em>do</em> you? (отрицательное предложение → положительный хвостик)",
+            ],
+          },
+          {
+            id: 'a2_28',
+            text: 'Вопросы к подлежащему и дополнению',
+            note: 'Who called? · Who did you call?',
+            exp: 'Если who или what заменяет подлежащее, в обычном утвердительном вопросе do не требуется. Если подлежащее остаётся, в Present Simple и Past Simple с обычным глаголом нужны do, does или did и начальная форма. В отрицании вспомогательный глагол остаётся.',
+            ex: [
+              ['Who broke the glass?', 'Кто разбил стакан?'],
+              ['Who did Alex invite?', 'Кого пригласил Алекс?'],
+              ['What happened next?', 'Что случилось потом?'],
+            ],
+            mistakes: [
+              '<s>Who did broke the glass?</s> → <em>Who broke the glass?</em>',
+              '<s>Who did you invited?</s> → <em>Who did you invite?</em>',
             ],
           },
         ],
@@ -1748,7 +1793,7 @@ export const DATA: Level[] = [
             id: 'a2_26',
             text: 'Порядок прилагательных перед существительным',
             note: 'a lovely small old red Italian leather bag',
-            exp: 'Когда несколько прилагательных стоят перед существительным, соблюдается строгий порядок:<br><br><strong>Opinion → Size → Age → Shape → Colour → Origin → Material → Purpose</strong><br>(Мнение → Размер → Возраст → Форма → Цвет → Происхождение → Материал → Назначение)<br><br>Пример: <em>a beautiful small old square brown French wooden writing desk</em>',
+            exp: 'Когда несколько прилагательных стоят перед существительным, обычно соблюдается такой порядок:<br><br><strong>Opinion → Size → Age → Shape → Colour → Origin → Material → Purpose</strong><br>(Мнение → Размер → Возраст → Форма → Цвет → Происхождение → Материал → Назначение)<br><br>Пример: <em>a beautiful small old square brown French wooden writing desk</em>',
             ex: [
               ['a lovely little old cottage', 'прелестный маленький старый коттедж'],
               ['a big red Italian sports car', 'большой красный итальянский спортивный автомобиль'],
@@ -1767,7 +1812,7 @@ export const DATA: Level[] = [
             ],
             mistakes: [
               '<s>a wooden French old small bag</s> → порядок: размер → возраст → происхождение → материал',
-              '<s>a beautiful Italian big car</s> → big <em>beautiful</em> Italian car (размер перед мнением — нет)',
+              '<s>a beautiful Italian big car</s> → a <em>beautiful big</em> Italian car',
             ],
           },
         ],
@@ -1909,7 +1954,7 @@ export const DATA: Level[] = [
             text: 'Present Perfect vs Past Simple — ключевая разница',
             note: "I've been to Paris (опыт) vs I went to Paris in 2019 (конкретное время)",
             exp: `Это одна из самых важных разниц в английской грамматике.
-<br><br><strong>Present Perfect</strong> — связь с настоящим, время НЕ указывается:
+<br><br><strong>Present Perfect</strong> — связь с настоящим. Возможны периоды до настоящего момента, например today или since May. Не указывайте законченное время события:
 <br><em>I've lost my wallet.</em> (сейчас нет кошелька — это важно)
 <br><br><strong>Past Simple</strong> — завершённое прошлое, время указывается или подразумевается:
 <br><em>I lost my wallet yesterday.</em> (вчера — конкретное время)
@@ -1945,7 +1990,7 @@ export const DATA: Level[] = [
             ],
             mistakes: [
               '<s>I have seen him last week</s> → I <em>saw</em> him last week (конкретное время = Past Simple)',
-              '<s>Did you ever eat sushi?</s> → <em>Have</em> you ever eaten sushi?',
+              '<s>Have you ever ate sushi?</s> → Have you ever <em>eaten</em> sushi?',
               '<s>I met him and he has told me</s> → he <em>told</em> me (в одном контексте прошлого)',
             ],
             markers: {
@@ -2306,6 +2351,21 @@ export const DATA: Level[] = [
               '<s>If I won, I will buy</s> → нельзя смешивать: <em>would buy</em>',
             ],
           },
+          {
+            id: 'b1_28',
+            text: 'Будущее в придаточных времени',
+            note: 'when · until · before · as soon as',
+            exp: 'После when, until, before, after или as soon as в придаточных времени будущее обычно выражается настоящим. Present Perfect подчёркивает завершённость. В косвенном вопросе о времени события можно поставить will.',
+            ex: [
+              ['I will call when I arrive.', 'Я позвоню, когда приеду.'],
+              ['Wait until the light turns green.', 'Подожди, пока загорится зелёный.'],
+              ['We will leave as soon as you have finished.', 'Мы уйдём, как только ты закончишь.'],
+            ],
+            mistakes: [
+              '<s>I will call when I will arrive.</s> → <em>I will call when I arrive.</em>',
+              '<s>Wait until she will return.</s> → <em>Wait until she returns.</em>',
+            ],
+          },
         ],
       },
       {
@@ -2408,6 +2468,21 @@ export const DATA: Level[] = [
               '<s>The project has been complete</s> → has been <em>completed</em>',
               '<s>It have been sent</s> → It <em>has</em> been sent',
               '<s>All guests have been inform</s> → have been <em>informed</em>',
+            ],
+          },
+          {
+            id: 'b1_29',
+            text: 'Страдательный залог в Continuous',
+            note: 'is being built · was being built',
+            exp: 'Для действия в процессе поставьте am, is, are, was или were перед being и третьей формой глагола. Первая форма be согласуется с подлежащим. Сравните с has been repaired, где важен результат.',
+            ex: [
+              ['The road is being repaired.', 'Дорогу ремонтируют.'],
+              ['Our bags are being checked.', 'Наши сумки проверяют.'],
+              ['The hall was being painted when we arrived.', 'Когда мы приехали, зал красили.'],
+            ],
+            mistakes: [
+              '<s>The road is being repair.</s> → <em>The road is being repaired.</em>',
+              '<s>Our bags are been checked.</s> → <em>Our bags are being checked.</em>',
             ],
           },
         ],

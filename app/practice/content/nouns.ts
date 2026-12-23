@@ -955,4 +955,48 @@ export const NOUN_DRILLS: Seed[] = [
       ru: 'Особая форма: twelve → twelfth (ve → f), как five → fifth.',
     },
   },
+  {
+    id: 'lesson_a1_14',
+    kind: 'choice',
+    rules: ['a1_14'],
+    prompt: 'The two ___ are asleep.',
+    options: ['children', 'childs'],
+    why: {
+      en: 'Child has the irregular plural children.',
+      ru: 'У child особая форма множественного числа children.',
+    },
+  },
+  {
+    id: 'lesson_a1_25',
+    kind: 'choice',
+    rules: ['a1_25'],
+    prompt: 'Your seat is here. Where is ___?',
+    options: ['mine', 'my'],
+    why: {
+      en: 'Mine stands for my seat. My needs a noun.',
+      ru: 'Mine заменяет my seat. После my нужно существительное.',
+    },
+  },
+  {
+    id: 'lesson_b2_27',
+    kind: 'choice',
+    rules: ['b2_27'],
+    prompt: 'Which British form emphasises the individual players?',
+    options: ['The team are changing into their shirts.', 'The team is changing into its shirt.'],
+    why: {
+      en: 'Plural agreement brings out the individual members.',
+      ru: 'Множественное число подчёркивает действия отдельных игроков.',
+    },
+  },
+  {
+    id: 'lesson_b2_28',
+    kind: 'choice',
+    rules: ['b2_28'],
+    prompt: 'Two ___ of the seats are empty.',
+    options: ['thirds', 'third'],
+    why: {
+      en: 'Two parts need a plural denominator.',
+      ru: 'После two знаменатель ставится во множественном числе.',
+    },
+  },
 ];

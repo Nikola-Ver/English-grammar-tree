@@ -1317,4 +1317,47 @@ export const CONTRAST_B2C2: Record<string, RuContrast> = {
     ],
     trap: 'wordOrder',
   },
+  b2_23: {
+    ru: 'После русского «стоит» идёт инфинитив. Запоминайте ought to вместе. После should глагол идёт сразу, а после ought сохраняется to даже в кратком ответе.',
+    en: 'The Russian equivalent of ought to takes an infinitive. Learn ought to as a pair. With should the next verb comes directly. With ought the to normally stays even in a short answer.',
+    pairs: [
+      { ru: 'Тебе стоит позвонить.', calque: 'You ought call.', en: 'You ought to call.' },
+      { ru: 'Нам не стоит спорить.', calque: 'We oughtn’t argue.', en: 'We oughtn’t to argue.' },
+    ],
+    trap: 'modals',
+  },
+  b2_25: {
+    ru: 'После «сметь» ставится инфинитив. Английский модальный dare требует начальной формы без to. Обычный dare допускает to и образует отрицание с do.',
+    en: 'The Russian equivalent of dare takes an infinitive. English gives you two patterns. Modal dare has no to after it. Ordinary dare can take to and uses do in negatives.',
+    pairs: [
+      {
+        ru: 'Как ты смеешь смеяться?',
+        calque: 'How dare you to laugh?',
+        en: 'How dare you laugh?',
+      },
+      {
+        ru: 'Он не решается спросить.',
+        calque: 'He doesn’t dares to ask.',
+        en: 'He doesn’t dare to ask.',
+      },
+    ],
+    trap: 'modals',
+  },
+  c2_09: {
+    ru: 'В русском лицо часто понятно по окончанию глагола. В английском повтор подлежащего может быть намеренным приёмом. При перечислении сохраняйте параллельную структуру.',
+    en: 'Russian can omit the subject when the verb ending makes it clear. A repeated English opening can be deliberate. Once you choose a rhetorical pattern, keep the grammar of its units parallel.',
+    pairs: [
+      {
+        ru: 'Мы пришли, увидели, победили.',
+        calque: 'We came, we saw, we win.',
+        en: 'We came, we saw, we won.',
+      },
+      {
+        ru: 'Читать, писать, думать.',
+        calque: 'To read, writing, to think.',
+        en: 'To read, to write, to think.',
+      },
+    ],
+    trap: 'wordOrder',
+  },
 };

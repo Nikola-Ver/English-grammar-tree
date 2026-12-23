@@ -114,3 +114,132 @@ test('levelFromXp', () => {
   assert.equal(levelFromXp(299).level, 2);
   assert.equal(levelFromXp(300).level, 3);
 });
+
+const { DATA } = await import('../../app/data/grammar.ts');
+const { lessons, scenes } = await import('../../app/data/lessons.ts');
+const { moveTile, matches, insertion } = await import('../../app/components/Grammar/tiles.ts');
+
+test('each grammar rule has two buildable scenes, a memory cue and a correction', async () => {
+  const { existsSync } = await import('node:fs');
+  const ids = DATA.flatMap(l => l.categories.flatMap(c => c.rules.map(r => r.id)));
+  assert.deepEqual(Object.keys(lessons).sort(), ids.sort());
+  for (const [id, l] of Object.entries(lessons)) {
+    assert.equal(l.variants.length, 2, id);
+    assert.ok(l.memory.trim() && l.traps.length, id);
+    for (const [label, before, after, why] of l.traps) {
+      assert.ok(label && before && after && before !== after && why, id);
+    }
+    for (const [i, v] of l.variants.entries()) {
+      const art = v.art ?? l.art;
+      assert.ok(scenes[art][i], id);
+      assert.ok(existsSync(new URL(`../../public/lessons/${art}${i}.svg`, import.meta.url)), id);
+      assert.equal(v.parts.length, v.roles.length, id);
+      assert.ok(v.parts.length >= 2 && v.parts[v.focus] && v.why && v.title, id);
+      assert.ok(v.parts.every(p => p.trim() && p === p.trim()), id);
+      if (v.hints) assert.equal(v.hints.length, v.parts.length, id);
+    }
+  }
+});
+
+test('each lesson has a separate Apply question and explanations in each reference language', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ids = new Set();
+  for (const file of ['adjectives','advanced','articleBlitz','articleRepair','articles','cleft',
+    'conditionals','inversion','linkers','modals','nouns','passive','politeness','prepositions',
+    'punctuation','questions','register','relatives','reported','stories','tenseDuel','tenses',
+    'verbPatterns','wish','words']) {
+    const sets = await import(`../../app/practice/content/${file}.ts`);
+    for (const rows of Object.values(sets).filter(Array.isArray)) {
+      for (const item of rows) {
+        if (item.kind === 'choice' && item.why?.en && item.why.ru) {
+          for (const id of item.rules) ids.add(id);
+        }
+      }
+    }
+  }
+  for (const [id, l] of Object.entries(lessons)) assert.ok(l.quiz || ids.has(id), id);
+  for (const lang of ['en','de','es','fr','zh']) {
+    const rules = JSON.parse(readFileSync(new URL(`../../app/i18n/rules/${lang}/grammar.json`, import.meta.url)));
+    for (const id of Object.keys(lessons)) assert.ok(rules[id]?.exp.trim(), `${lang} ${id}`);
+  }
+});
+
+test('Build moves tiles in either direction and accepts equal words in either order', () => {
+  const words = ['I', 'wish', 'I', 'knew.'];
+  const line = [1, 0, 3];
+  assert.deepEqual(moveTile(line, 0, 0), [0, 1, 3]);
+  assert.deepEqual(moveTile(line, 1, 2), [0, 3, 1]);
+  assert.deepEqual(moveTile(line, 3, -1), [1, 0]);
+  assert.deepEqual(line, [1, 0, 3]);
+  assert.equal(matches(line, words), false);
+  assert.equal(matches(moveTile(line, 2, 0), words), true);
+  assert.equal(matches(moveTile(line, 2, 3), words), false);
+});
+
+test('Build finds insertion positions on wrapped rows and an empty board', () => {
+  const boxes = [[0,0],[60,0],[0,50],[60,50]].map(([left,top]) => ({left,top,right:left+50,bottom:top+40}));
+  assert.equal(insertion([], 200, 15), 0);
+  assert.equal(insertion(boxes, 5, 15), 0);
+  assert.equal(insertion(boxes, 200, 15), 2);
+  assert.equal(insertion(boxes, 50, 66), 3);
+  assert.equal(insertion(boxes, 105, 80), 4);
+});
+
+test('every lesson has a new context, distinct readings and a reason for the nuance check', async () => {
+  const { nuance } = await import('../../app/data/nuance.ts');
+  assert.deepEqual(Object.keys(nuance).sort(), Object.keys(lessons).sort());
+  const contexts = new Set();
+  for (const [id, [context, prompt, answer, foil, why]] of Object.entries(nuance)) {
+    assert.ok([context, prompt, answer, foil, why].every(text => text.trim()), id);
+    assert.notEqual(answer, foil, id);
+    assert.ok(!contexts.has(context), id);
+    contexts.add(context);
+    assert.ok(lessons[id].variants.every(v => context !== v.parts.join(' ')), id);
+  }
+});
+
+test('experiments cover real lessons without shadowing another scene', async () => {
+  const { experiments, activityByRule } = await import('../../app/data/experiments.ts');
+  const { nuance } = await import('../../app/data/nuance.ts');
+  for (const [kind, [title, ...rules]] of Object.entries(experiments)) {
+    assert.ok(title && rules.length, kind);
+    for (const id of rules) {
+      assert.ok(lessons[id], id);
+      assert.equal(activityByRule[id], kind, id);
+    }
+  }
+  for (const id of ['b2_17','a1_06','a2_12','b2_01','b2_13','c1_05','c2_05']) {
+    assert.ok(activityByRule[id] && nuance[id][5], id);
+  }
+  assert.equal(new Set(Object.keys(activityByRule).map(x => x.slice(0,2))).size, DATA.length);
+});
+
+test('existing studio progress survives the third milestone and resets keep bookmarks', async () => {
+  const { score, nextStep, clearMilestones, steps, readProgress } =
+    await import('../../app/components/Grammar/studioProgress.ts');
+  const original = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  try {
+    const snapshot = {last:'a1_01',items:{a1_01:{apply:true,build:true,saved:true},a1_02:{build:true}}};
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+      getItem: key => key === 'guest' ? JSON.stringify(snapshot) : 'bad data'
+    }});
+    const {items,last} = readProgress('guest');
+    assert.equal(last,snapshot.last);
+    assert.deepEqual(items,snapshot.items);
+    assert.equal(score(items.a1_01),2);
+    assert.equal(nextStep(items.a1_01),'nuance');
+    assert.equal(nextStep(items.a1_02),'apply');
+    assert.deepEqual(readProgress('other'),{items:{}});
+    assert.deepEqual(clearMilestones(items),{a1_01:{saved:true}});
+    assert.equal(score({saved:true}),0);
+    for (let mask=0;mask<8;mask++) {
+      const completed=steps.filter((_,i)=>mask & (1<<i));
+      const item=Object.fromEntries(completed.map(k=>[k,true]));
+      assert.equal(score(item),completed.length);
+      if (completed.length<3) assert.ok(!item[nextStep(item)]);
+    }
+  } finally {
+    if(original) Object.defineProperty(globalThis,'localStorage',original);
+    else Reflect.deleteProperty(globalThis,'localStorage');
+  }
+});

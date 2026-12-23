@@ -659,4 +659,15 @@ export const ADVANCED_DRILLS: Seed[] = [
       ru: 'Смешанное условное с инверсией: Had he taken (условие в прошлом) → would be living (результат сейчас).',
     },
   },
+  {
+    id: 'lesson_c2_09',
+    kind: 'choice',
+    rules: ['c2_09'],
+    prompt: 'Which device repeats the opening in “We tried, we failed, we learnt”?',
+    options: ['anaphora', 'chiasmus'],
+    why: {
+      en: 'Anaphora repeats the beginning of successive units.',
+      ru: 'Анафора — повтор в начале соседних фраз.',
+    },
+  },
 ];

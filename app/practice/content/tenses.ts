@@ -1465,4 +1465,15 @@ export const TENSE_DRILLS: Seed[] = [
       ru: 'Will have + V3 с «by six»: уборка будет закончена к шести часам.',
     },
   },
+  {
+    id: 'lesson_a2_01',
+    kind: 'choice',
+    rules: ['a2_01'],
+    prompt: 'Yesterday she ___ the trip carefully.',
+    options: ['planned', 'planed'],
+    why: {
+      en: 'Double the final n of plan before adding ed.',
+      ru: 'В слове plan перед ed удваивается n.',
+    },
+  },
 ];

@@ -1,0 +1,409 @@
+.gx,
+.gx-scene,
+.gx-machine > div,
+.gx-desk > div,
+.gx-slider,
+.gx-weights > div {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gx {
+  max-width: 820px;
+  margin: auto;
+  padding: 16px var(--gap) var(--gap);
+}
+.gx-scene {
+  gap: 17px;
+}
+.gx h3 {
+  letter-spacing: -0.02em;
+  font-size: clamp(20px, 3cqi, 24px);
+}
+.gx h4 {
+  margin: 0;
+}
+.gx-line {
+  font:
+    500 clamp(23px, 3.55cqi, 32px) / 1.28 Georgia,
+    serif;
+  text-wrap: pretty;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
+.gx-line u {
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--accent);
+}
+.gx-line mark {
+  font-weight: bold;
+}
+.gx-line .gs-round {
+  vertical-align: middle;
+}
+.gx-options,
+.gx-board,
+.gx-pair,
+.gx-friend,
+.gx-far,
+.gx-pack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.gx-options {
+  flex-wrap: wrap;
+}
+.gx-options button,
+.gx-desk button,
+.gx-film button,
+.gx-split button,
+.gx-calendar button,
+.gx > .gs-row .gs-soft {
+  background: var(--plain);
+  border: 1px solid var(--line);
+  min-height: 42px;
+}
+.gs .gx button.gs-soft[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.gx-hint,
+.gx-friend,
+.gx-track,
+.gx-weights {
+  padding: 15px 19px;
+  border-radius: 13px;
+  background: var(--wash);
+}
+.gx-hint {
+  background: var(--tint);
+}
+.gx-hint strong,
+.gx-slider b,
+.gx-desk time {
+  color: var(--accent);
+}
+.gx-hint p,
+.gx .gs-success p,
+.gx .gs-warning p {
+  margin: 4px 0 0;
+}
+.gx-board,
+.gx-weather {
+  background-position: center;
+  background-size: cover;
+  padding: 24px 12px 12px;
+  border-radius: 14px;
+  min-height: clamp(138px, 24cqi, 212px);
+  align-items: end;
+  isolation: isolate;
+}
+.gx-board > b {
+  color: #fff;
+  font-size: 30px;
+}
+.gx .gx-person,
+.gx-pack {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.gx-person img,
+.gx-pack img {
+  width: min(100%, 112px);
+}
+.gx .gx-person:focus-visible {
+  outline: 3px solid #fff3d4;
+  box-shadow: 0 0 0 6px #302846;
+}
+.gx .gx-case img {
+  width: min(100%, 162px);
+}
+.gx-person span,
+.gx-weather strong,
+.gx-pack b {
+  background: #fff3d4;
+  color: #293449;
+  font-size: 14px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  line-height: 1.2;
+}
+.gx-person span[data-mark="✓"] {
+  background: #15584e;
+  color: #effffe;
+}
+.gx-person span[data-mark="!"] {
+  background: #863321;
+  color: #ffefe2;
+}
+.gx-pack[data-dim="true"] {
+  opacity: 0.48;
+}
+.gx-machine,
+.gx-desk,
+.gx-split,
+.gx-film,
+.gx-weights,
+.gx-calendar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.gx-machine {
+  align-items: center;
+}
+.gx-machine img {
+  width: min(100%, 246px);
+  margin: auto;
+}
+.gx-machine .gx-options,
+.gx-desk .gx-options {
+  flex-direction: column;
+  align-items: stretch;
+}
+.gx-machine .gx-line {
+  text-align: start;
+}
+.gx-bridge {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+}
+.gx-slider {
+  gap: 8px;
+  align-items: center;
+}
+.gx-slider span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.gx-slider b {
+  font-variant-numeric: tabular-nums;
+}
+.gx-slider input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: grab;
+}
+.gx-film,
+.gx-weights {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gx-film button,
+.gx-split button,
+.gx-calendar button {
+  flex-direction: column;
+  padding: 6px 6px 10px;
+}
+.gx-film img,
+.gx-split img,
+.gx-weights img {
+  width: 100%;
+  border-radius: 7px;
+}
+.gx-split img {
+  height: clamp(95px, 17cqi, 178px);
+  object-fit: cover;
+}
+.gx-split h4 {
+  margin-bottom: 7px;
+}
+.gx-friend {
+  justify-content: start;
+  gap: 15px;
+}
+.gx-friend img {
+  width: 66px;
+}
+.gx-friend .gx-line {
+  text-align: left;
+}
+.gx-desk > div {
+  align-content: start;
+  gap: 10px;
+}
+.gx-desk > div:first-child {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--wash);
+}
+.gx-desk button {
+  text-align: start;
+  justify-content: start;
+  min-height: 60px;
+  padding: 12px;
+}
+.gx-far {
+  width: 100%;
+  height: clamp(100px, 19cqi, 160px);
+  align-items: end;
+}
+.gx-far img {
+  height: 92%;
+  max-width: 48%;
+  object-fit: contain;
+}
+.gx-far[data-far="true"] img {
+  height: 52%;
+  align-self: center;
+}
+.gx-pair {
+  flex: 1;
+  min-width: 0;
+}
+.gx-pair img {
+  width: min(47%, 115px);
+}
+.gx-weights > div {
+  gap: 8px;
+  text-align: center;
+}
+.gx-weights img {
+  max-width: 130px;
+  margin: auto;
+}
+.gx-track > div:last-child {
+  margin-top: 12px;
+  border-radius: 6px;
+  background: var(--plain);
+  text-align: right;
+}
+.gx-track i {
+  display: inline-block;
+  text-align: center;
+  padding: 8px 0;
+  font: 500 13px / 1.3 system-ui;
+  background: var(--accent);
+  color: var(--on);
+  border-radius: 6px;
+  min-width: 48px;
+}
+.gx-calendar {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.gx-weather {
+  display: flex;
+  min-height: clamp(160px, 24cqi, 245px);
+}
+.gx-weather strong {
+  background: #172a3e;
+  color: #ffefcf;
+  padding: 8px 14px;
+}
+@media (hover: hover) {
+  .gx button:not(:disabled):hover {
+    filter: brightness(0.93);
+  }
+  .gx-person:hover img {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gx-far img,
+  .gx-track i,
+  .gx-person img {
+    transition:
+      height 0.25s,
+      width 0.25s,
+      transform 0.15s;
+  }
+}
+@container lessons (max-width: 580px) {
+  .gx-machine,
+  .gx-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .gx-machine img {
+    max-height: 140px;
+  }
+  .gx-machine .gx-line {
+    text-align: center;
+  }
+  .gx-split,
+  .gx-film,
+  .gx-options,
+  .gx-board,
+  .gx-pair,
+  .gx-far,
+  .gx-calendar {
+    gap: 5px;
+  }
+  .gx-board {
+    padding-inline: 4px;
+  }
+  .gx-person span,
+  .gx-pack b {
+    font-size: 12px;
+    padding: 5px 4px;
+  }
+  .gx-film button,
+  .gx-calendar button {
+    font-size: 12px;
+    padding: 4px 2px 6px;
+  }
+  .gx-hint,
+  .gx-weights,
+  .gx-friend {
+    padding: 12px;
+  }
+  .gx-friend img {
+    width: 46px;
+  }
+  .gx-desk button {
+    padding: 9px;
+    min-height: 45px;
+  }
+  .gx-calendar button {
+    font-size: 11px;
+  }
+}
+@media (pointer: coarse) {
+  .gs .gx .gs-soft,
+  .gx-slider input {
+    min-height: 44px;
+  }
+}
+
+.gx-sequence {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.gx-sequence > div {
+  border-radius: 11px;
+  background: var(--wash);
+  padding: 14px 9px;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.gx-sequence h4 {
+  font-size: 11px;
+}
+.gx-sequence > div:nth-child(2) {
+  background: var(--tint);
+}
+.gx-friend img {
+  border-radius: 8px;
+}
+@container lessons (max-width: 400px) {
+  .gx-sequence > div {
+    font-size: 13px;
+    padding: 12px 5px;
+  }
+}

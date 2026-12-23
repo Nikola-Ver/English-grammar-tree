@@ -890,4 +890,37 @@ export const QUESTION_DRILLS: Seed[] = [
       ru: "Особый случай: после I am отрицательный хвостик — aren't I?",
     },
   },
+  {
+    id: 'lesson_a1_18',
+    kind: 'choice',
+    rules: ['a1_18'],
+    prompt: '___ the door, please.',
+    options: ['Close', 'To close'],
+    why: {
+      en: 'Use the base form for an instruction.',
+      ru: 'В повелительном наклонении нужна начальная форма.',
+    },
+  },
+  {
+    id: 'lesson_a2_23',
+    kind: 'choice',
+    rules: ['a2_23'],
+    prompt: '___ your brother got a bike?',
+    options: ['Has', 'Does'],
+    why: {
+      en: 'With have got, move has before the singular subject.',
+      ru: 'В вопросе с have got поставьте has перед подлежащим в единственном числе.',
+    },
+  },
+  {
+    id: 'lesson_a2_28',
+    kind: 'choice',
+    rules: ['a2_28'],
+    prompt: 'Someone took my umbrella. Who ___ it?',
+    options: ['took', 'did took'],
+    why: {
+      en: 'Who is the subject. Took carries past time.',
+      ru: 'Who — подлежащее. Прошедшее время выражено формой took.',
+    },
+  },
 ];

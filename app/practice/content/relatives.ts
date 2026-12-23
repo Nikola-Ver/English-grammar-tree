@@ -328,4 +328,15 @@ export const RELATIVE_DRILLS: Seed[] = [
       ru: 'Whose можно использовать и для предметов: the house whose windows = its windows.',
     },
   },
+  {
+    id: 'lesson_c1_12',
+    kind: 'choice',
+    rules: ['c1_12'],
+    prompt: 'Which relative pronoun can you omit?',
+    options: ['The film that we saw was long.', 'The film that won was long.'],
+    why: {
+      en: 'We is the subject of saw. The omitted word is its object.',
+      ru: 'We — подлежащее при saw. Опустить можно дополнение.',
+    },
+  },
 ];

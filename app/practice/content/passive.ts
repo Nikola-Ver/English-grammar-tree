@@ -398,4 +398,15 @@ export const PASSIVE_DRILLS: Seed[] = [
       ru: 'Результат сейчас, а действие совершили над окнами: have been + V3.',
     },
   },
+  {
+    id: 'lesson_b1_29',
+    kind: 'choice',
+    rules: ['b1_29'],
+    prompt: 'Workers are still upstairs. The windows are ___ replaced right now.',
+    options: ['being', 'been'],
+    why: {
+      en: 'An ongoing passive needs be plus being and a past participle.',
+      ru: 'Для процесса в пассиве нужны be, being и третья форма глагола.',
+    },
+  },
 ];

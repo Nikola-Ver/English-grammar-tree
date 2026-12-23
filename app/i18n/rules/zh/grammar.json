@@ -1376,7 +1376,7 @@
     "tip": "",
     "mistakes": [
       "<s>a wooden French old small bag</s>→顺序：尺寸→年代→产地→材质",
-      "<s>a beautiful Italian big car</s> → 大<em>beautiful</em>意大利车（意见之前的尺寸 - 否）"
+      "<s>a beautiful Italian big car</s> → a <em>beautiful big</em> Italian car"
     ],
     "markers": null,
     "ex": [
@@ -1497,7 +1497,7 @@
     "tip": "",
     "mistakes": [
       "<s>I have seen him last week</s> → 我上周<em>saw</em>他（具体时间=过去简单）",
-      "<s>Did you ever eat sushi?</s> → <em>Have</em> you ever eaten sushi?",
+      "<s>Have you ever ate sushi?</s> → Have you ever <em>eaten</em> sushi?",
       "<s>I met him and he has told me</s>→他<em>told</em>我（在过去的一个背景下）"
     ],
     "markers": {
@@ -3671,6 +3671,136 @@
       [
         "The study examines how social media affects behaviour.",
         "该研究探讨了社交媒体如何影响行为。"
+      ]
+    ]
+  },
+  "a1_25": {
+    "text": "名词性物主代词",
+    "note": "my bag → mine",
+    "exp": "名词前用 my、your、his、her、our 或 their。要避免重复名词，用 mine、yours、his、hers、ours 或 theirs 代替整个名词短语。his 不变，这些形式都不用撇号。",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>This seat is my.</s> → <em>This seat is mine.</em>",
+      "<s>That is hers book.</s> → <em>That is her book.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "These shoes are mine.",
+        ""
+      ],
+      [
+        "Is that coat yours?",
+        ""
+      ],
+      [
+        "Our tickets are cheaper than theirs.",
+        ""
+      ]
+    ]
+  },
+  "a2_27": {
+    "text": "Too 和 enough",
+    "note": "too heavy · light enough · enough time",
+    "exp": "Too 放在形容词前，表示超过限度。Enough 放在形容词或副词后、名词前。不可数名词前用 too much，复数名词前用 too many。",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>It is enough warm.</s> → <em>It is warm enough.</em>",
+      "<s>We have enough of time.</s> → <em>We have enough time.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The box is too heavy to lift.",
+        ""
+      ],
+      [
+        "The room is warm enough for us.",
+        ""
+      ],
+      [
+        "Have we got enough time?",
+        ""
+      ]
+    ]
+  },
+  "a2_28": {
+    "text": "主语疑问句和宾语疑问句",
+    "note": "Who called? · Who did you call?",
+    "exp": "当 who 或 what 代替主语时，普通肯定疑问句无需 do。询问宾语时保留主语，一般现在时或过去时的实义动词用 do、does 或 did 加动词原形。",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>Who did broke the glass?</s> → <em>Who broke the glass?</em>",
+      "<s>Who did you invited?</s> → <em>Who did you invite?</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "Who broke the glass?",
+        ""
+      ],
+      [
+        "Who did Alex invite?",
+        ""
+      ],
+      [
+        "What happened next?",
+        ""
+      ]
+    ]
+  },
+  "b1_28": {
+    "text": "表示将来的时间状语从句",
+    "note": "when · until · before · as soon as",
+    "exp": "用 when、until、before、after 或 as soon as 引导时间状语从句时，用现在时表示将来。现在完成时强调动作完成。间接疑问句中可以用 will。",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>I will call when I will arrive.</s> → <em>I will call when I arrive.</em>",
+      "<s>Wait until she will return.</s> → <em>Wait until she returns.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "I will call when I arrive.",
+        ""
+      ],
+      [
+        "Wait until the light turns green.",
+        ""
+      ],
+      [
+        "We will leave as soon as you have finished.",
+        ""
+      ]
+    ]
+  },
+  "b1_29": {
+    "text": "进行时的被动语态",
+    "note": "is being built · was being built",
+    "exp": "表示正在发生的动作，用 am、is、are、was 或 were 加 being 和过去分词。第一个动词表示时间并与主语一致。has been repaired 强调完成后的结果。",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>The road is being repair.</s> → <em>The road is being repaired.</em>",
+      "<s>Our bags are been checked.</s> → <em>Our bags are being checked.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The road is being repaired.",
+        ""
+      ],
+      [
+        "Our bags are being checked.",
+        ""
+      ],
+      [
+        "The hall was being painted when we arrived.",
+        ""
       ]
     ]
   }

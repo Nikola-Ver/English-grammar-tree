@@ -125,4 +125,15 @@ export const PUNCTUATION_DRILLS: Seed[] = [
       ru: 'Which, относящееся ко всей мысли, — после запятой; перед that и между подлежащим и сказуемым — нет; nevertheless — как however.',
     },
   },
+  {
+    id: 'lesson_c2_19',
+    kind: 'choice',
+    rules: ['c2_19'],
+    prompt: 'The cat licked ___ paw.',
+    options: ['its', 'it’s'],
+    why: {
+      en: 'Its shows possession. It’s expands to it is or it has.',
+      ru: 'Its указывает на принадлежность. It’s означает it is или it has.',
+    },
+  },
 ];

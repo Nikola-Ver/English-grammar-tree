@@ -472,4 +472,12 @@ export const PREPOSITION_DRILLS: Seed[] = [
       ru: 'For + период употребляется с любым временем, в том числе с Past Simple: stayed for a week.',
     },
   },
+  {
+    id: 'lesson_a2_20',
+    kind: 'choice',
+    rules: ['a2_20'],
+    prompt: 'The shop closes ___ midnight.',
+    options: ['at', 'on'],
+    why: { en: 'Use at for a point on the clock.', ru: 'С точным временем употребляйте at.' },
+  },
 ];

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 215" aria-hidden="true">
+ <ellipse cx="120" cy="199" rx="102" ry="12" fill="currentColor" opacity=".1"/>
+ <rect x="28" y="12" width="184" height="179" rx="23" fill="#233849"/>
+ <path d="M34 151h172v20q0 15-15 15H49q-15 0-15-15Z" fill="#385367"/>
+ <rect x="24" y="7" width="192" height="148" rx="22" fill="#e1a15e"/>
+ <rect x="30" y="8" width="180" height="137" rx="20" fill="#f3c583"/>
+ <rect x="49" y="27" width="142" height="65" rx="8" fill="#203646"/>
+ <g fill="#98ebbe">
+ <circle cx="120" cy="47" r="9"/><text x="120" y="76" font-family="monospace" font-size="16" font-weight="bold" text-anchor="middle">ACCEPTED</text></g>
+ <rect x="51" y="110" width="138" height="14" rx="7" fill="#472e2c"/>
+
+ <g transform="translate(117 154) rotate(9)"><rect x="-26" y="-46" width="52" height="92" rx="8" fill="#121e37" stroke="#7595ac" stroke-width="3"/><rect x="-21" y="-36" width="42" height="69" fill="#fce8c8"/><path d="m-13-5 10 10 16-21" stroke="#197061" stroke-width="5" fill="none"/></g>
+ </svg>

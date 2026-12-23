@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 181"><defs><linearGradient id="gm-horizon" x2="0" y2="1"><stop stop-color="#92c7d0"/><stop offset="1" stop-color="#ffe2b7"/></linearGradient></defs>
+ <rect width="640" height="181" fill="url(#gm-horizon)"/><circle cx="469" cy="48" r="32" fill="#fff1c1"/>
+ <path fill="#779898" d="M0 104 90 43 219 106 357 19 494 109 580 58 640 79V181H0"/>
+ <path d="m319 43 38-24 39 26-29-8 3 8-14-12-9 9 2-7Z" fill="#fff6df"/>
+ <path fill="#306064" d="M0 89Q68 65 153 91l106 57h133L499 91q65-22 141 0v100H0"/>
+ <path fill="#5baca6" d="M156 136h315v45H156z"/>
+ <path d="M205 172h64m80-12h43m-89 14h116m-151-21h52" stroke="#c1e0c1" stroke-width="3"/>
+ <path fill="#774842" fill-rule="evenodd" d="M155 95H486V184H155ZM169 184v-38a32 32 0 0 1 64 0v38ZM247 184v-38a32 32 0 0 1 64 0v38ZM325 184v-38a32 32 0 0 1 64 0v38ZM403 184v-38a32 32 0 0 1 64 0v38Z"/>
+ <path d="M0 95h640" stroke="#223343" stroke-width="8"/><path d="M155 101h332" stroke="#eba069" stroke-width="6"/>
+ </svg>

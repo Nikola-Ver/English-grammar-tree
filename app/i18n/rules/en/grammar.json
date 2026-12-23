@@ -1,9 +1,9 @@
 {
   "a1_01": {
-    "text": "am / is / are - forms of the verb to be",
+    "text": "Am, is and are",
     "note": "I am, he is, they are",
-    "exp": "<strong>to be</strong> is the most important verb in the English language, an analogue of the Russian “to be/appear”.<br><br>Three forms: <em>am</em> - only with <em>I</em>; <em>is</em> - with he, she, it; <em>are</em> - with you, we, they.<br><br>⚠️ An important difference from Russian: in English the verb <strong>cannot be missed</strong>. In Russian we say “I am a student,” and in English we must say: <em>I <u>am</u> a student</em>.",
-    "exc": "Short forms: I'm, you're, he's, she's, it's, we're, they're. In short answers the abbreviation is prohibited: <em>Yes, I am.</em> (not <s>Yes, I'm</s>)\n",
+    "exp": "Use <strong>be</strong> to say who someone is, what something is like or where it is.<br><br><em>I am</em> ready. <em>He, she, it</em> take <em>is</em>. <em>You, we, they</em> take <em>are</em>.<br><br>Russian allows «Я студент». English needs both a verb and an article here. <em>I <u>am</u> a student.</em>",
+    "exc": "In conversation use I’m, you’re, he’s, she’s, it’s, we’re and they’re. Keep the final verb in full in a positive short answer. <em>Yes, I am.</em>",
     "tip": "",
     "mistakes": [
       "<s>She be a teacher</s> → She <em>is</em> a teacher",
@@ -137,7 +137,7 @@
     "text": "Article the - definite",
     "note": "the sun, the door, the book on the table",
     "exp": "<em>the</em> is used when the speaker and listener <strong>know</strong> what they are talking about.<br><br>When we put <em>the</em>:<br>1. The subject has already been mentioned:<em>I saw a cat. The cat was black.</em><br>2. One of a kind: <em>the sun, the moon, the earth</em><br>3. It is clear from the context: <em>Close the window, please.</em><br>4. Superlative: <em>the best, the biggest</em>",
-    "exc": "Pronunciation: <em>the</em> [ðə] before consonants, [ði] before vowels. In oral speech, often [ðɪ] for emphasis.\n",
+    "exc": "Usually say <em>the</em> as [ðə] before a consonant sound and [ði] before a vowel sound. For emphasis, use [ðiː].",
     "tip": "",
     "mistakes": [
       "<s>I like the music</s> → I like music (general meaning - no article)",
@@ -273,7 +273,7 @@
     ]
   },
   "a1_10": {
-    "text": "Present Simple - questions: Do you? /Does she?",
+    "text": "Present simple questions with do and does",
     "note": "Do you like pizza? Does he work here? Where do they live?",
     "exp": "Questions: <em>Do/Does</em> + subject + infinitive?<br>• I/you/we/they: <em>Do you...?</em><br>• he/she/it: <em>Does she...?</em><br><br>Wh- questions: question word + do/does + subject + infinitive:<br><em>Where does she live? What do they do?</em><br><br>⚠️ Exception: the question “Who?” without <em>do</em>: <em>Who likes ice cream?</em>",
     "exc": "\n",
@@ -313,9 +313,9 @@
     ]
   },
   "a1_11": {
-    "text": "Stative verbs - verbs not used in Continuous",
+    "text": "Stative verbs and continuous forms",
     "note": "I know, not: I am knowing. I love, not: I am loving.",
-    "exp": "Some verbs describe a state rather than an action - they are not used in Continuous tenses.<br><br>Main groups:<br>• Opinions: <em>know, believe, think, understand, remember, forget</em><br>• Feelings: <em>love, hate, like, want, need, prefer</em><br>• Perception: <em>see, hear, smell, taste, look</em><br>• Being: <em>be, exist, belong, contain, seem, appear</em>",
+    "exp": "When a verb describes a state, we normally use a simple form. Some of these verbs can also describe an activity. Compare “This soup tastes good” with “I’m tasting the soup”.<br><br>Main groups:<br>• Opinions: <em>know, believe, think, understand, remember, forget</em><br>• Feelings: <em>love, hate, like, want, need, prefer</em><br>• Perception: <em>see, hear, smell, taste, look</em><br>• Being: <em>be, exist, belong, contain, seem, appear</em>",
     "exc": "<em>think/have/see/taste</em> can be used in the Continuous, but with a different meaning: <em>I think</em> (opinion) vs <em>I'm thinking</em> (thinking right now).\n",
     "tip": "",
     "mistakes": [
@@ -505,7 +505,7 @@
     ]
   },
   "a1_19": {
-    "text": "can / can't - skill and resolution",
+    "text": "Can and can’t for ability and permission",
     "note": "I can swim. She can't drive. Can I help you?",
     "exp": "<em>can</em> is a modal verb, expresses:<br>1. Skill/Ability: <em>I can play the guitar</em><br>2. Opportunity: <em>It can be dangerous</em><br>3. Resolution (spoken): <em>Can I use your phone?</em><br><br>⚠️ <em>can</em> never changes: <em>he can</em> (not <s>he cans</s>). After it there is an infinitive without <em>to</em>.",
     "exc": "\n",
@@ -555,7 +555,7 @@
     ]
   },
   "a1_21": {
-    "text": "Quantitative numerals: 1–1000",
+    "text": "Cardinal numbers from 1 to 1,000",
     "note": "one, two, three... twenty-one, a hundred, a thousand",
     "exp": "Numerals 1–12: special words (one, two, three... twelve).<br>13–19: + <em>-teen</em> (thirteen, fourteen... nineteen; exceptions: thirteen, fifteen, eighteen).<br>Tens: twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety.<br>Compounds: 21 = <em>twenty-one</em> (via hyphen).<br><br>100 = <em>a/one hundred</em>; 1000 = <em>a/one thousand</em>.<br>After hundred/thousand - <em>and</em> (BrE): <em>two hundred and fifty</em>.",
     "exc": "\n",
@@ -1084,7 +1084,7 @@
     ]
   },
   "a2_15": {
-    "text": "Comparative degree of adjectives",
+    "text": "Comparative adjectives",
     "note": "bigger, more interesting, better, worse",
     "exp": "Monosyllabic and disyllabic in <em>-y</em>: + <em>er</em> (fast→faster, happy→happier).<br>Polysyllabic: <em>more</em> + adjective.<br><br>Writing rules: <em>-e</em> → + <em>r</em> (nice→nicer); short stressed syllable: double (big→bigger); -y → ier (heavy→heavier).<br><br>Irregular: <em>good→better, bad→worse, far→further/farther, much/many→more</em><br>After the comparative - <em>than</em>: <em>She is taller than her sister.</em>",
     "exc": "\n",
@@ -1262,7 +1262,7 @@
     ]
   },
   "a2_22": {
-    "text": "Tail questions: ...isn't it? / ...do you? / ...haven't they?",
+    "text": "Question tags",
     "note": "It's cold, isn't it? You like jazz, don't you?",
     "exp": "Tag questions are used to confirm or clarify.<br><br>Rule: affirmative sentence → negative tag, and vice versa.<br>Auxiliary verb in the tail = tense of the main sentence.<br><br>Intonation: ↘ (falling) = confirmation; ↗ (rising) = real question.",
     "exc": "\n",
@@ -1289,7 +1289,7 @@
     ]
   },
   "a2_23": {
-    "text": "have got - possession (British version)",
+    "text": "Have got for possession",
     "note": "I've got a car. Have you got a pen? She hasn't got time.",
     "exp": "<em>have got</em> is a colloquial British form of possession. Value = <em>have</em>.<br><br>• Affirmation: <em>I have got / I've got a laptop.</em><br>• Denial: <em>I haven't got / I don't have</em><br>• Question: <em>Have you got...? / Do you have...?</em><br><br>⚠️ <em>have got</em> is used only in the present. For the past - only <em>had</em>.",
     "exc": "\n",
@@ -1371,12 +1371,12 @@
   "a2_26": {
     "text": "Order of adjectives before nouns",
     "note": "a lovely small old red Italian leather bag",
-    "exp": "When several adjectives appear before a noun, a strict order is observed: Opinion → Size → Age → Shape → Color → Origin → Material → Purpose</strong><br>(Opinion → Size → Age → Shape → Color → Origin → Material → Purpose)<br><br>Example: <em>a beautiful small old square brown French wooden writing desk</em>",
+    "exp": "In a neutral description, adjectives tend to follow this order.<br><br><strong>Opinion → Size → Age → Shape → Colour → Origin → Material → Purpose</strong><br><br>One long illustration is <em>a beautiful small old square brown French wooden writing desk</em>. In everyday use, two or three adjectives usually suffice. Emphasis and fixed expressions can change the order.",
     "exc": "\n",
     "tip": "",
     "mistakes": [
       "<s>a wooden French old small bag</s> → order: size → age → origin → material",
-      "<s>a beautiful Italian big car</s> → big <em>beautiful</em> Italian car (size before opinion - no)"
+      "<s>a beautiful Italian big car</s> → a <em>beautiful big</em> Italian car"
     ],
     "markers": null,
     "ex": [
@@ -1492,12 +1492,12 @@
   "b1_03": {
     "text": "Present Perfect vs Past Simple - the key difference",
     "note": "I've been to Paris (experience) vs I went to Paris in 2019 (specific time)",
-    "exp": "This is one of the most important differences in English grammar.\n<br><br><strong>Present Perfect</strong> - connection with the present, time is NOT indicated:\n<br><em>I've lost my wallet.</em> (no wallet now - this is important)\n<br><br><strong>Past Simple</strong> - completed past, time is indicated or implied:\n<br><em>I lost my wallet yesterday.</em> (yesterday is a specific time)\n<br><br>⚠️ With specific time markers (yesterday, last week, in 2020, ago) → Past Simple only!",
+    "exp": "This is one of the most important differences in English grammar.\n<br><br><strong>Present Perfect</strong> - connects a past event to now. You can mention an unfinished period such as today or this week. Avoid a finished time for the event:\n<br><em>I've lost my wallet.</em> (no wallet now - this is important)\n<br><br><strong>Past Simple</strong> - completed past, time is indicated or implied:\n<br><em>I lost my wallet yesterday.</em> (yesterday is a specific time)\n<br><br>For a completed event at a finished time such as yesterday, last week, in 2020 or two hours ago, choose the past simple.",
     "exc": "\n",
     "tip": "",
     "mistakes": [
       "<s>I have seen him last week</s> → I <em>saw</em> him last week (specific time = Past Simple)",
-      "<s>Did you ever eat sushi?</s> → <em>Have</em> you ever eaten sushi?",
+      "<s>Have you ever ate sushi?</s> → Have you ever <em>eaten</em> sushi?",
       "<s>I met him and he has told me</s> → he <em>told</em> me (the same past context)"
     ],
     "markers": {
@@ -2109,7 +2109,7 @@
     ]
   },
   "b1_26": {
-    "text": "Subordinate goals: to, in order to, so that, so as to",
+    "text": "Clauses of purpose",
     "note": "I study hard to pass. She left early so that she could catch the train.",
     "exp": "<em>to / in order to / so as to</em> + infinitive - goal. <em>In order to</em> and <em>so as to</em> are a little more formal.\n<br><em>so that</em> + subject + verb - purpose with another subject or with a modal.\n<br><br>⚠️ Denial: <em>in order not to / so as not to</em> (not <s>to not</s>).",
     "exc": "\n",
@@ -2350,7 +2350,7 @@
   "b2_08": {
     "text": "Mixed conditionals",
     "note": "If I had studied, I would be fluent now. (past → present)",
-    "exp": "Mixed conditionals connect different time plans:\n<br><br>1. <strong>Past condition → present result</strong>:\n<br><em>If + Past Perfect, would + infinitive</em>\n<br><em>If I had taken that job, I would be in New York now.</em>\n<br><br>2. <strong>Present condition → past result</strong>:\n<br><em>If + Past Simple, would have + V3</em>\n<br><em>If she were more careful, she wouldn't have broken it.</em>",
+    "exp": "Mixed conditionals link a condition at one time to a result at another:\n<br><br>1. <strong>Past condition → present result</strong>:\n<br><em>If + Past Perfect, would + infinitive</em>\n<br><em>If I had taken that job, I would be in New York now.</em>\n<br><br>2. <strong>Present condition → past result</strong>:\n<br><em>If + Past Simple, would have + V3</em>\n<br><em>If she were more careful, she wouldn't have broken it.</em>",
     "exc": "\n",
     "tip": "",
     "mistakes": [
@@ -3093,7 +3093,7 @@
     ]
   },
   "c1_12": {
-    "text": "Inclusive vs non-inclusive clauses",
+    "text": "Relative clauses and omitted pronouns",
     "note": "The man who called is my brother. VS My brother, who called, is a doctor.",
     "exp": "<strong>Defining</strong>: specifies who/what we are talking about - without commas. <em>that</em> is possible. The pronoun can be omitted if it is an object.\n<br><br><strong>Non-defining</strong>: adds information - commas required. Only <em>who/which</em> (not <em>that</em>!). The pronoun cannot be omitted.",
     "exc": "\n",
@@ -3318,7 +3318,7 @@
   "c2_05": {
     "text": "Hedging: appear to, seem to, tend to, be likely to",
     "note": "Prices appear to be rising. This tends to occur when...",
-    "exp": "Hedging is the deliberate softening of statements to express scientific modesty.\n<br><br>Main structures:\n<br>• <em>appear/seem to</em> - apparently\n<br>• <em>tend to</em> - as a rule, tend to\n<br>• <em>be likely/unlikely to</em> - likely/unlikely\n<br>• <em>be thought/considered to be</em> - it is believed that",
+    "exp": "Hedging lets you match the strength of a claim to the evidence available. Use it when other explanations remain possible.\n<br><br>Main structures:\n<br>• <em>appear/seem to</em> - apparently\n<br>• <em>tend to</em> - as a rule, tend to\n<br>• <em>be likely/unlikely to</em> - likely/unlikely\n<br>• <em>be thought/considered to be</em> - it is believed that",
     "exc": "\n",
     "tip": "",
     "mistakes": [
@@ -3671,6 +3671,136 @@
       [
         "The study examines how social media affects behaviour.",
         "The study examines how social media influences behavior."
+      ]
+    ]
+  },
+  "a1_25": {
+    "text": "Possessive pronouns",
+    "note": "my bag → mine",
+    "exp": "Put my, your, his, her, our or their before a noun. To avoid repeating the noun, replace the whole group with mine, yours, his, hers, ours or theirs. His stays the same. These pronouns take no apostrophe. Compare a friend of mine with my friend.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>This seat is my.</s> → <em>This seat is mine.</em>",
+      "<s>That is hers book.</s> → <em>That is her book.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "These shoes are mine.",
+        ""
+      ],
+      [
+        "Is that coat yours?",
+        ""
+      ],
+      [
+        "Our tickets are cheaper than theirs.",
+        ""
+      ]
+    ]
+  },
+  "a2_27": {
+    "text": "Too and enough",
+    "note": "too heavy · light enough · enough time",
+    "exp": "Too comes before an adjective and means a limit has been exceeded. Very merely intensifies. Put enough after an adjective or adverb and before a noun. Use too much with a mass noun and too many with a plural. A following to-infinitive specifies the task. Compare too hot for me to drink with cool enough to drink.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>It is enough warm.</s> → <em>It is warm enough.</em>",
+      "<s>We have enough of time.</s> → <em>We have enough time.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The box is too heavy to lift.",
+        ""
+      ],
+      [
+        "The room is warm enough for us.",
+        ""
+      ],
+      [
+        "Have we got enough time?",
+        ""
+      ]
+    ]
+  },
+  "a2_28": {
+    "text": "Subject and object questions",
+    "note": "Who called? · Who did you call?",
+    "exp": "Start from Sam invited Jo. Replace Sam to ask Who invited Jo? Replace Jo to ask Who did Sam invite? With an ordinary verb in the simple present or past, use do, does or did for the object question. Subject questions still use an auxiliary for negatives or emphasis, as in Who didn’t come? and Who DID come?",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>Who did broke the glass?</s> → <em>Who broke the glass?</em>",
+      "<s>Who did you invited?</s> → <em>Who did you invite?</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "Who broke the glass?",
+        ""
+      ],
+      [
+        "Who did Alex invite?",
+        ""
+      ],
+      [
+        "What happened next?",
+        ""
+      ]
+    ]
+  },
+  "b1_28": {
+    "text": "Future time clauses",
+    "note": "when · until · before · as soon as",
+    "exp": "Use a present form after when, until, before, after and as soon as to locate a future action in time. The present perfect stresses completion. Compare I’ll call when she arrives with I don’t know when she will arrive. The second when introduces an indirect question, so will is possible.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>I will call when I will arrive.</s> → <em>I will call when I arrive.</em>",
+      "<s>Wait until she will return.</s> → <em>Wait until she returns.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "I will call when I arrive.",
+        ""
+      ],
+      [
+        "Wait until the light turns green.",
+        ""
+      ],
+      [
+        "We will leave as soon as you have finished.",
+        ""
+      ]
+    ]
+  },
+  "b1_29": {
+    "text": "Continuous passive",
+    "note": "is being built · was being built",
+    "exp": "Put am, is, are, was or were before being and a past participle. Match the first verb to the receiver and the time. The road is repaired every year describes a routine. It is being repaired describes work in progress. It has been repaired focuses on a completed result.",
+    "exc": "",
+    "tip": "",
+    "mistakes": [
+      "<s>The road is being repair.</s> → <em>The road is being repaired.</em>",
+      "<s>Our bags are been checked.</s> → <em>Our bags are being checked.</em>"
+    ],
+    "markers": null,
+    "ex": [
+      [
+        "The road is being repaired.",
+        ""
+      ],
+      [
+        "Our bags are being checked.",
+        ""
+      ],
+      [
+        "The hall was being painted when we arrived.",
+        ""
       ]
     ]
   }

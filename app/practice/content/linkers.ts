@@ -317,4 +317,15 @@ export const LINKER_DRILLS: Seed[] = [
       ['in order that', 3],
     ],
   },
+  {
+    id: 'lesson_c2_16',
+    kind: 'choice',
+    rules: ['c2_16'],
+    prompt: 'Which coordinator signals an unexpected contrast?',
+    options: ['yet', 'so'],
+    why: {
+      en: 'Yet marks contrast. So introduces a result.',
+      ru: 'Yet обозначает контраст, а so вводит следствие.',
+    },
+  },
 ];

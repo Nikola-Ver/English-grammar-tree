@@ -660,4 +660,31 @@ export const ADJECTIVE_DRILLS: Seed[] = [
       ru: 'Наречия частотности — перед основным глаголом: we usually have dinner at seven.',
     },
   },
+  {
+    id: 'lesson_a2_26',
+    kind: 'choice',
+    rules: ['a2_26'],
+    prompt: 'Which order is most natural in a neutral description?',
+    options: ['a beautiful old stone house', 'a stone old beautiful house'],
+    why: {
+      en: 'Opinion comes before age, then material.',
+      ru: 'Сначала мнение, затем возраст и материал.',
+    },
+  },
+  {
+    id: 'lesson_a2_27',
+    kind: 'choice',
+    rules: ['a2_27'],
+    prompt: 'We can cross now. The water is ___ to walk through.',
+    options: ['shallow enough', 'enough shallow'],
+    why: { en: 'Enough follows an adjective.', ru: 'Enough ставится после прилагательного.' },
+  },
+  {
+    id: 'lesson_b2_29',
+    kind: 'choice',
+    rules: ['b2_29'],
+    prompt: 'She spoke ___ than I did.',
+    options: ['more clearly', 'more clearer'],
+    why: { en: 'Use more with the adverb clearly.', ru: 'С наречием clearly употребляется more.' },
+  },
 ];

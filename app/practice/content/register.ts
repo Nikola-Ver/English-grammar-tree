@@ -399,4 +399,15 @@ export const REGISTER_DRILLS: Seed[] = [
       ru: 'There appears to be + существительное в ед. ч. — осторожное утверждение. Глагол согласуется с a correlation.',
     },
   },
+  {
+    id: 'lesson_c2_08',
+    kind: 'choice',
+    rules: ['c2_08'],
+    prompt: 'Which word suggests approval of someone who spends carefully?',
+    options: ['thrifty', 'miserly'],
+    why: {
+      en: 'Thrifty praises restraint. Miserly implies excessive reluctance to spend.',
+      ru: 'Thrifty звучит одобрительно, miserly означает скупость.',
+    },
+  },
 ];

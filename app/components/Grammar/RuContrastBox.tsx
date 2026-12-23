@@ -23,6 +23,16 @@ function loadContrast(): Promise<ContrastMap> {
   return loading;
 }
 
+export function useContrast(ruleId: string) {
+  const [data, setData] = useState<ContrastMap | null>(cache);
+
+  useEffect(() => {
+    if (!data) void loadContrast().then(setData);
+  }, [data]);
+
+  return data?.[ruleId];
+}
+
 /**
  * «Почему по-русски иначе»: how Russian makes this rule hard, with typical word-for-word
  * mistakes. Rendered outside the rule text so saved notes/pins keep their positions.
@@ -32,14 +42,8 @@ export function RuContrastBox({ ruleId }: { ruleId: string }) {
   const { t, i18n } = useTranslation();
   const { start } = usePractice();
   const lang = normalizeUiLang(i18n.language);
-  const [data, setData] = useState<ContrastMap | null>(cache);
-
-  useEffect(() => {
-    if (!data) void loadContrast().then(setData);
-  }, [data]);
-
+  const c = useContrast(ruleId);
   if (lang !== 'ru' && lang !== 'en') return null;
-  const c = data?.[ruleId];
   if (!c) return null;
 
   return (
